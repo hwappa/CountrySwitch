@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "default_mode": "FR_LOCAL",
+  "countries": [
+    { "id": "FR_LOCAL", "name": "France (Local / Direct)", "type": "local", "deployed": true,  "gateway_ip": "90.101.187.43", "wg_port": 0, "profile_name": "FR_trafic", "status": "LOCAL" },
+
+    { "id": "US", "name": "United States", "type": "vps", "deployed": true, "gateway_ip": "96.30.197.175", "wg_port": 51820, "profile_name": "US_trafic", "status": "DEPLOYED" },
+    { "id": "UK", "name": "United Kingdom", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "UK_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "CA", "name": "Canada", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "CA_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "AU", "name": "Australia", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "AU_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "DE", "name": "Deutschland", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "DE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "ES", "name": "Espagne", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "ES_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "IT", "name": "Italia", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "IT_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "NL", "name": "Nederland", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "NL_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "BE", "name": "Belgique", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "BE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "CH", "name": "Suisse", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "CH_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "SE", "name": "Suède", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "SE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "NO", "name": "Norvège", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "NO_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "DK", "name": "Danemark", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "DK_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "FI", "name": "Finlande", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "FI_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "JP", "name": "Japon", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "JP_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "KR", "name": "Corée du Sud", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "KR_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "BR", "name": "Brésil", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "BR_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "MX", "name": "Mexique", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "MX_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "PT", "name": "Portugal", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "PT_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "PL", "name": "Pologne", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "PL_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "IE", "name": "Irlande", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "IE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "AT", "name": "Autriche", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "AT_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "NZ", "name": "Nouvelle-Zélande", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "NZ_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "ZA", "name": "Afrique du Sud", "type": "vps", "deployed": false, "gateway_ip": "null", "wg_port": null, "profile_name": "ZA_trafic", "status": "NOT_DEPLOYED" }
+  ]
+}
+
+
+
+

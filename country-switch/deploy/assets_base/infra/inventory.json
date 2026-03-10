@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "default_mode": "FR",
+  "countries": [
+    {
+      "id": "FR_Locale",
+      "name": "France (Local / Direct)",
+      "type": "local",
+      "deployed": true,
+      "status": "LOCAL",
+      "gateway_ip": "90.101.187.43",
+      "wg_port": 0,
+      "wireguard": {
+        "client_conf_filename": "FR_Local.conf"
+      }
+    },
+    {
+      "id": "US",
+      "name": "United States",
+      "type": "vps",
+      "deployed": true,
+      "status": "DEPLOYED",
+      "gateway_ip": "96.30.197.175",
+      "wg_port": 51820,
+      "wireguard": {
+        "client_conf_filename": "US_trafic.conf"
+      }
+    }
+  ]
+}

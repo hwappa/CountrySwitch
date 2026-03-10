@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>COUNTRY SWITCH — PROCÉDURE MODIFICATION / REBUILD / SETUP (V1)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --muted:#9bb0ff; --text:#eef2ff;
+      --accent:#7c5cff; --ok:#2dd4bf; --warn:#fbbf24; --bad:#fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; background:linear-gradient(180deg,var(--bg),#070a14); color:var(--text); font-family:var(--sans); }
+    header{ padding:30px 18px 14px; max-width:1180px; margin:0 auto; }
+    h1{ margin:0 0 8px; font-size:26px; letter-spacing:.2px; }
+    .sub{ color:rgba(238,242,255,.78); line-height:1.6; max-width:1100px; }
+    .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 60px; }
+    .card{ background:rgba(18,26,51,.92); border:1px solid rgba(124,92,255,.25);
+           border-radius:14px; padding:16px 16px; margin:14px 0; box-shadow:0 12px 32px rgba(0,0,0,.22); }
+    h2{ margin:0 0 10px; font-size:18px; }
+    h3{ margin:18px 0 8px; font-size:15px; color:#d6dcff; }
+    h4{ margin:12px 0 6px; font-size:13px; color:#d6dcff; }
+    ol{ margin:10px 0 6px 20px; }
+    li{ margin:8px 0; line-height:1.6; }
+    code, pre{ font-family:var(--mono); }
+    pre{ background:#0a0f22; border:1px solid rgba(124,92,255,.20); padding:12px; border-radius:12px; overflow:auto; }
+    .muted{ color:rgba(238,242,255,.78); }
+    .hr{ height:1px; background:rgba(255,255,255,.08); margin:14px 0; }
+    .callout{ border-left:4px solid var(--accent); padding:10px 12px; background:rgba(124,92,255,.08); border-radius:10px; }
+    .danger{ border-left-color: var(--bad); background:rgba(251,113,133,.08); }
+    .success{ border-left-color: var(--ok); background:rgba(45,212,191,.08); }
+    .warning{ border-left-color: var(--warn); background:rgba(251,191,36,.08); }
+    .toc a{ text-decoration:none; color:#b9b0ff; }
+    .toc li{ margin:6px 0; }
+    .grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width: 980px){ .grid{ grid-template-columns:1fr 1fr; } }
+    .checklist label{ display:flex; gap:10px; align-items:flex-start; margin:8px 0; cursor:pointer; }
+    .checklist input{ margin-top:3px; }
+    .small{ font-size:12px; color:rgba(238,242,255,.72); }
+    .kbd{ display:inline-block; padding:1px 6px; border-radius:6px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); font-family:var(--mono); font-size:12px;}
+    .tag{ display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:999px; font-size:12px;
+          border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); margin:0 0 10px 0; }
+    .tag .dot{ width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,.7); }
+    .tag.info{ border-color:rgba(185,176,255,.35); }
+    .tag.info .dot{ background:#b9b0ff; }
+    .tag.action{ border-color:rgba(45,212,191,.35); }
+    .tag.action .dot{ background:#2dd4bf; }
+    .tag.code{ border-color:rgba(251,191,36,.35); }
+    .tag.code .dot{ background:#fbbf24; }
+    .tag.check{ border-color:rgba(124,92,255,.45); }
+    .tag.check .dot{ background:#7c5cff; }
+    .tag.warn{ border-color:rgba(251,113,133,.40); }
+    .tag.warn .dot{ background:#fb7185; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>COUNTRY SWITCH — Procédure “MODIFICATION → REBUILD → SETUP” (Windows)</h1>
+  <div class="sub">
+    <b>But :</b> dès que tu modifies l’app (ajout pays, UI, logique, etc.), tu dois produire un <b>nouvel installateur</b> propre.
+    <br/><br/>
+    <b>Pipeline officiel :</b><br/>
+    <code>Modifier code → flutter build windows --release → Remplacer ENTIEREMENT app_dist → Recompiler Inno → Nouveau setup prêt</code>
+    <br/><br/>
+    <span class="tag info"><span class="dot"></span>INFO</span>
+    <span class="tag action"><span class="dot"></span>ACTION</span>
+    <span class="tag code"><span class="dot"></span>CODE</span>
+    <span class="tag check"><span class="dot"></span>CHECK</span>
+    <span class="tag warn"><span class="dot"></span>ATTENTION</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card callout success">
+    <b>Règle d’or (anti-mélange C/D)</b><br/>
+    <b>On travaille sur le PC (C:)</b> → puis seulement à la fin on copie sur la clé/USB (D:).<br/>
+    <b>Inno ne doit pas dépendre de D:</b> (sinon ça casse si la clé change de lettre).
+  </div>
+
+  <div class="card">
+    <h2>Table des matières</h2>
+    <ol class="toc">
+      <li><a href="#roles">1) Rôles : Mainteneur (code) vs Opérateur (setup)</a></li>
+      <li><a href="#structureC">2) Structure OFFICIELLE sur C: (base propre)</a></li>
+      <li><a href="#rebuild">3) Mainteneur — Rebuild Flutter (clic par clic)</a></li>
+      <li><a href="#appdist">4) Mainteneur — Remplacer app_dist (IMPORTANT)</a></li>
+      <li><a href="#wireguardfile">5) Opérateur — WireGuard installer : le bon fichier (PAS un raccourci)</a></li>
+      <li><a href="#inno">6) Opérateur — Compiler Inno (clic par clic)</a></li>
+      <li><a href="#copyD">7) Livraison — Copier sur D: (USB) sans casser</a></li>
+      <li><a href="#checks">8) Checklist finale + tests</a></li>
+      <li><a href="#troubleshoot">9) Dépannage (erreurs fréquentes)</a></li>
+    </ol>
+  </div>
+
+  <div class="card" id="roles">
+    <h2>1) Rôles</h2>
+    <div class="grid">
+      <div class="card callout">
+        <div class="tag action"><span class="dot"></span>ACTION</div>
+        <h3>Rôle A — <b>Mainteneur</b> (code & rebuild)</h3>
+        <ol>
+          <li>Modifie le code Flutter / ajoute des pays / change l’inventory, etc.</li>
+          <li>Lance <code>flutter build windows --release</code></li>
+          <li>Remplace le dossier <code>app_dist</code> (entièrement)</li>
+        </ol>
+      </div>
+
+      <div class="card callout">
+        <div class="tag action"><span class="dot"></span>ACTION</div>
+        <h3>Rôle B — <b>Opérateur</b> (packaging & setup)</h3>
+        <ol>
+          <li>Ne touche pas au code</li>
+          <li>Vérifie les fichiers pack (vpn_base, wireguard-installer.exe)</li>
+          <li>Compile Inno Setup</li>
+          <li>Teste le setup généré</li>
+          <li>Copie le setup final sur D: (USB)</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <b>Important :</b> si tu es seul, tu fais juste les 2 rôles <b>dans l’ordre</b>.
+      Ne mélange pas : on finit le rôle A (rebuild + app_dist) puis rôle B (Inno).
+    </div>
+  </div>
+
+  <div class="card" id="structureC">
+    <h2>2) Structure OFFICIELLE sur C: (base propre)</h2>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+
+    <p class="muted">
+      Ici on fixe une structure simple et stable sur <b>C:</b>. Ensuite seulement tu copies sur <b>D:</b>.
+      <br/>Exemple racine (à adapter si besoin) :
+      <code>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\</code>
+    </p>
+
+    <h3>2.1 Arborescence attendue</h3>
+    <pre>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\
+  app_dist\                       (le build Flutter RELEASE complet)
+  vpn_base\                       (ton dossier VPN_BASE complet)
+    infra\
+      inventory.json              (existe ici)
+    ... (tout le contenu VPN_BASE)
+  installers\
+    wireguard-installer.exe       (LE VRAI EXE, pas un raccourci .lnk)
+  inno\
+    CountrySwitch.iss             (ton script Inno Setup)
+  OUTPUT\                         (optionnel, où tu veux sortir le setup)
+</pre>
+
+    <div class="callout danger">
+      <b>Interdit :</b> “wireguard-installer.exe” qui est un <b>raccourci</b> (type = Raccourci).<br/>
+      Il faut un vrai <b>.exe</b> (type = Application).
+    </div>
+  </div>
+
+  <div class="card" id="rebuild">
+    <h2>3) Mainteneur — Rebuild Flutter (clic par clic)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <h3>3.1 Ouvrir le bon dossier dans VS Code</h3>
+    <ol>
+      <li>Ouvre VS Code</li>
+      <li>Menu <b>File</b> → <b>Open Folder</b></li>
+      <li>Sélectionne le dossier du projet Flutter (exemple) :
+        <pre>C:\...\app\country_switch\ui\country_switch_ui</pre>
+      </li>
+    </ol>
+
+    <h3>3.2 Construire la version Release</h3>
+    <ol>
+      <li>Dans VS Code : <b>Terminal</b> → <b>New Terminal</b></li>
+      <li>Dans le terminal, tape :
+        <pre>flutter build windows --release</pre>
+      </li>
+      <li>Attends la fin (pas d’erreur)</li>
+      <li>Le résultat est dans :
+        <pre>...\build\windows\x64\runner\Release\</pre>
+      </li>
+    </ol>
+
+    <div class="callout warning">
+      <b>Si ça échoue :</b> fais ça puis relance le build :
+      <pre>flutter clean
+flutter pub get
+flutter build windows --release</pre>
+    </div>
+  </div>
+
+  <div class="card" id="appdist">
+    <h2>4) Mainteneur — Remplacer ENTIEREMENT app_dist</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <div class="callout danger">
+      <b>La règle :</b> tu remplaces <b>TOUT</b> le contenu de <code>app_dist</code> par le contenu du dossier Release Flutter.<br/>
+      Sinon tu auras des erreurs type <b>flutter_windows.dll introuvable</b>.
+    </div>
+
+    <h3>4.1 Où se trouve app_dist (dans le pack)</h3>
+    <ol>
+      <li>Ouvre l’explorateur Windows</li>
+      <li>Va ici :
+        <pre>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\app_dist\</pre>
+      </li>
+    </ol>
+
+    <h3>4.2 Remplacement “propre” (clic par clic)</h3>
+    <ol>
+      <li>Ouvre dans une autre fenêtre le dossier Release Flutter :
+        <pre>...\build\windows\x64\runner\Release\</pre>
+      </li>
+      <li>Dans <b>app_dist</b> :
+        <ol>
+          <li>Ctrl + A (tout sélectionner)</li>
+          <li>Suppr (tout supprimer)</li>
+        </ol>
+      </li>
+      <li>Dans le dossier <b>Release</b> :
+        <ol>
+          <li>Ctrl + A (tout sélectionner)</li>
+          <li>Ctrl + C (copier)</li>
+        </ol>
+      </li>
+      <li>Reviens dans <b>app_dist</b> :
+        <ol>
+          <li>Ctrl + V (coller)</li>
+        </ol>
+      </li>
+    </ol>
+
+    <div class="callout success">
+      <b>Check rapide :</b> dans <code>app_dist</code> tu dois voir :
+      <ul>
+        <li><code>country_switch_ui.exe</code> (ou ton exe)</li>
+        <li><code>flutter_windows.dll</code></li>
+        <li><code>data\</code></li>
+        <li><code>*.dll</code> diverses</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" id="wireguardfile">
+    <h2>5) Opérateur — WireGuard installer : le bon fichier</h2>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+
+    <h3>5.1 Mettre le bon fichier dans installers</h3>
+    <ol>
+      <li>Va dans :
+        <pre>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\installers\</pre>
+      </li>
+      <li>Tu dois avoir :
+        <pre>wireguard-installer.exe</pre>
+      </li>
+      <li><b>Clic droit</b> → <b>Propriétés</b> :
+        <ul>
+          <li><b>Type</b> doit être : <b>Application (.exe)</b></li>
+          <li>Si c’est “Raccourci” : c’est mauvais → remplace-le par le vrai exe.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="callout warning">
+      <b>Pourquoi ?</b> Inno Setup ne peut pas embarquer un raccourci comme un exe exécutable.
+      Il faut un vrai fichier installer.
+    </div>
+  </div>
+
+  <div class="card" id="inno">
+    <h2>6) Opérateur — Compiler Inno Setup (clic par clic)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <div class="callout danger">
+      <b>Règle anti-bug :</b> dans le script .iss, évite les chemins “D:\...” (clé USB).<br/>
+      Utilise un pack sur C: pour compiler, puis copie le setup final sur D:.
+    </div>
+
+    <h3>6.1 Ouvrir le .iss</h3>
+    <ol>
+      <li>Ouvre Inno Setup</li>
+      <li><b>File</b> → <b>Open</b></li>
+      <li>Ouvre ton script :
+        <pre>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\inno\CountrySwitch.iss</pre>
+      </li>
+    </ol>
+
+    <h3>6.2 Points clés à vérifier dans le .iss</h3>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+    <ol>
+      <li>Dans <code>[Setup]</code> :
+        <ul>
+          <li><code>OutputDir=</code> doit pointer vers un dossier sur C: (ex: <code>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\OUTPUT</code>)</li>
+          <li><code>OutputBaseFilename=</code> doit être juste un nom (pas un chemin) :
+            <pre>OutputBaseFilename=ClipFoundryVPN_CountrySwitch_Setup</pre>
+          </li>
+        </ul>
+      </li>
+      <li>Dans <code>[Files]</code> tu dois avoir 3 blocs :
+        <ol>
+          <li>Copie de <code>app_dist\*</code> vers <code>{app}</code></li>
+          <li>Copie de <code>vpn_base\*</code> vers <code>{commonappdata}\ClipFoundryVPN\VPN_BASE</code></li>
+          <li>Copie de <code>installers\wireguard-installer.exe</code> vers <code>{tmp}</code></li>
+        </ol>
+      </li>
+    </ol>
+
+    <h3>6.3 Compiler</h3>
+    <ol>
+      <li>Dans Inno Setup : clique <b>Build</b> → <b>Compile</b></li>
+      <li>En bas, tu dois lire : <b>Compile successful</b></li>
+      <li>Le setup doit apparaître dans ton <code>OutputDir</code>, ex :
+        <pre>C:\ClipFoundry\_PACK_USB\CLIPFOUNDRY_VPN_PACK\OUTPUT\ClipFoundryVPN_CountrySwitch_Setup.exe</pre>
+      </li>
+    </ol>
+
+    <div class="callout success">
+      <b>Check taille :</b> si ton setup fait “quelques Ko”, c’est mauvais (il n’a rien embarqué).<br/>
+      Il doit faire <b>des Mo</b> car il contient app_dist + VPN_BASE + wireguard-installer.
+    </div>
+  </div>
+
+  <div class="card" id="copyD">
+    <h2>7) Livraison — Copier sur D: (USB) sans casser</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <h3>7.1 Ce qu’on copie sur D:</h3>
+    <ol>
+      <li>Depuis C: (OutputDir), copie :
+        <pre>ClipFoundryVPN_CountrySwitch_Setup.exe</pre>
+      </li>
+      <li>Colle-le sur la clé USB (D:), dans un dossier clair, ex :
+        <pre>D:\CLIPFOUNDRY_VPN_PACK\installers\</pre>
+      </li>
+    </ol>
+
+    <div class="callout warning">
+      <b>Important :</b> l’USB sert à transporter le setup final. Pas à compiler.
+    </div>
+  </div>
+
+  <div class="card" id="checks">
+    <h2>8) Checklist finale + tests</h2>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+
+    <div class="checklist">
+      <label><input type="checkbox"/> J’ai fait <code>flutter build windows --release</code> sans erreur</label>
+      <label><input type="checkbox"/> J’ai remplacé <b>ENTIEREMENT</b> <code>app_dist</code></label>
+      <label><input type="checkbox"/> <code>wireguard-installer.exe</code> est un vrai .exe (pas un raccourci)</label>
+      <label><input type="checkbox"/> Inno compile “successful”</label>
+      <label><input type="checkbox"/> Le setup fait des Mo (pas quelques Ko)</label>
+      <label><input type="checkbox"/> J’ai installé et lancé sur le PC : pas d’erreur <code>flutter_windows.dll</code></label>
+      <label><input type="checkbox"/> WireGuard s’installe si absent</label>
+    </div>
+  </div>
+
+  <div class="card" id="troubleshoot">
+    <h2>9) Dépannage (les 4 erreurs qui reviennent)</h2>
+    <div class="tag warn"><span class="dot"></span>ATTENTION</div>
+
+    <h3>Erreur A — “OutputBaseFilename is invalid”</h3>
+    <div class="callout warning">
+      Tu as mis un chemin dans <code>OutputBaseFilename</code>.<br/>
+      ✅ Solution : <code>OutputBaseFilename</code> = <b>nom simple</b> (sans dossiers).
+      <pre>OutputBaseFilename=ClipFoundryVPN_CountrySwitch_Setup</pre>
+      Le chemin va dans <code>OutputDir</code>.
+    </div>
+
+    <h3>Erreur B — “Source file ... does not exist”</h3>
+    <div class="callout warning">
+      Le fichier n’existe pas à l’endroit indiqué par ton <code>Source:</code>.<br/>
+      ✅ Solution : vérifie que tu pointes bien vers C: et que le fichier existe réellement.<br/>
+      Exemple : si tu écris
+      <pre>Source: "C:\...\installers\wireguard-installer.exe"</pre>
+      alors ce fichier doit exister exactement là.
+    </div>
+
+    <h3>Erreur C — “CreateProcess failed; code 2” pendant l’installation WireGuard</h3>
+    <div class="callout danger">
+      Dans <code>[Files]</code> tu as copié un “wireguard-installer.exe” qui est en réalité un raccourci ou un fichier inexistant.<br/>
+      ✅ Solution : mets le vrai exe (Application) dans <code>installers\</code> puis recompile.
+    </div>
+
+    <h3>Erreur D — “flutter_windows.dll introuvable” au lancement</h3>
+    <div class="callout danger">
+      Ton <code>app_dist</code> ne contient pas le vrai build Release complet.<br/>
+      ✅ Solution : remplace ENTIEREMENT <code>app_dist</code> avec le contenu de :
+      <pre>...\build\windows\x64\runner\Release\</pre>
+      puis recompile Inno.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

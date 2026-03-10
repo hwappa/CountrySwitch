@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BRANCHE 1 — Country Switch — Procédure Ultime ∞ (Ultra débutant + click par click)</title>
+  <style>
+    :root{
+      --bg:#070A12;
+      --panel:#0B1022;
+      --panel2:#0E1633;
+      --text:#E8EEFF;
+      --muted:#A9B6E6;
+      --accent:#7C5CFF;
+      --accent2:#00E5FF;
+      --good:#37D67A;
+      --warn:#FFCC00;
+      --bad:#FF4D6D;
+      --border:rgba(124,92,255,.25);
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(900px 600px at 20% -10%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(800px 500px at 110% 10%, rgba(0,229,255,.25), transparent 55%),
+        radial-gradient(900px 600px at 30% 120%, rgba(55,214,122,.14), transparent 60%),
+        linear-gradient(180deg, #050713 0%, #070A12 60%, #050713 100%);
+      overflow-x:hidden;
+    }
+    a{color:var(--accent2); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .app{
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:18px;
+      padding:18px;
+      max-width: 1680px;
+      margin:0 auto;
+    }
+    @media (max-width: 1100px){
+      .app{grid-template-columns:1fr}
+      .sidebar{position:relative; top:auto; height:auto}
+    }
+    .sidebar{
+      position:sticky; top:18px;
+      height: calc(100vh - 36px);
+      overflow:auto;
+      padding:16px;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(11,16,34,.92), rgba(14,22,51,.92));
+      box-shadow: var(--shadow);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px 14px;
+      border-bottom:1px solid rgba(124,92,255,.22);
+      margin-bottom:12px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(0,229,255,.9), transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(124,92,255,.9), transparent 60%),
+        linear-gradient(135deg, rgba(124,92,255,.5), rgba(0,229,255,.35));
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 10px 20px rgba(0,0,0,.35);
+      flex: 0 0 auto;
+    }
+    .brand h1{font-size:14px; margin:0; line-height:1.2; letter-spacing:.4px}
+    .brand .sub{color:var(--muted); font-size:12px; margin-top:2px; line-height:1.35}
+    .pillrow{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px}
+    .pill{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill.good{border-color: rgba(55,214,122,.35); color: rgba(55,214,122,.9)}
+    .pill.warn{border-color: rgba(255,204,0,.35); color: rgba(255,204,0,.95)}
+    .pill.bad{border-color: rgba(255,77,109,.35); color: rgba(255,77,109,.92)}
+    .nav h2{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color: rgba(232,238,255,.75);
+      margin:14px 10px 8px;
+    }
+    .nav a{
+      display:block;
+      padding:10px 10px;
+      border-radius:12px;
+      color: rgba(232,238,255,.92);
+      border:1px solid transparent;
+      margin:6px 0;
+      line-height:1.25;
+    }
+    .nav a:hover{
+      background: rgba(124,92,255,.08);
+      border-color: rgba(124,92,255,.22);
+      text-decoration:none;
+    }
+    .nav a small{display:block; color: var(--muted); margin-top:3px; font-size:11px}
+    .toolbar{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin: 10px 0 0;
+      padding-top:12px;
+      border-top:1px solid rgba(124,92,255,.22);
+    }
+    button{
+      cursor:pointer;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding:10px 12px;
+      font-size:12px;
+    }
+    button:hover{background: rgba(255,255,255,.10)}
+    button.primary{border-color: rgba(0,229,255,.35); background: rgba(0,229,255,.10)}
+    button.primary:hover{background: rgba(0,229,255,.16)}
+    button.accent{border-color: rgba(124,92,255,.35); background: rgba(124,92,255,.12)}
+    button.accent:hover{background: rgba(124,92,255,.18)}
+    .content{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(11,16,34,.86), rgba(14,22,51,.86));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hero{
+      padding:22px 22px 18px;
+      border-bottom:1px solid rgba(124,92,255,.22);
+      background:
+        radial-gradient(900px 420px at 0% 0%, rgba(124,92,255,.28), transparent 70%),
+        radial-gradient(1000px 520px at 100% 0%, rgba(0,229,255,.20), transparent 70%),
+        linear-gradient(180deg, rgba(255,255,255,.04), transparent 55%);
+    }
+    .hero h1{margin:0 0 8px; font-size:22px; letter-spacing:.2px}
+    .hero p{margin:0; color:var(--muted); line-height:1.7; max-width: 1200px}
+    .grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:14px}
+    @media (max-width: 1100px){ .grid{grid-template-columns:1fr} }
+    .card{
+      padding:14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .card h3{margin:0 0 6px; font-size:13px; letter-spacing:.3px}
+    .card p{margin:0; color:var(--muted); font-size:12px; line-height:1.7}
+    .main{padding:18px 22px 28px}
+    h2{margin:22px 0 10px; font-size:16px; letter-spacing:.2px}
+    h3{margin:18px 0 8px; font-size:14px}
+    h2 .tag{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      margin-left:8px;
+      vertical-align:middle;
+    }
+    p{color: var(--muted); line-height:1.75; margin: 8px 0 10px}
+    .callout{
+      border:1px solid rgba(255,255,255,.12);
+      border-left: 4px solid var(--accent2);
+      background: rgba(255,255,255,.04);
+      padding:12px 12px 12px 14px;
+      border-radius:14px;
+      margin:10px 0 14px;
+    }
+    .callout.warn{border-left-color: var(--warn)}
+    .callout.good{border-left-color: var(--good)}
+    .callout.bad{border-left-color: var(--bad)}
+    .callout strong{color: var(--text)}
+    .list{padding-left: 18px; color: var(--muted); line-height:1.8; margin: 8px 0 12px}
+    details.step{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      border-radius:16px;
+      padding: 12px 12px 10px;
+      margin: 10px 0;
+    }
+    details.step > summary{list-style:none; cursor:pointer}
+    details.step > summary::-webkit-details-marker{display:none}
+    .stephead{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+    .stephead .left{display:flex; gap:10px; align-items:flex-start}
+    .num{
+      width:30px; height:30px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(124,92,255,.18);
+      border:1px solid rgba(124,92,255,.28);
+      color: rgba(232,238,255,.95);
+      font-weight:800;
+      flex: 0 0 auto;
+    }
+    .stephead h4{margin:0; font-size:13px; letter-spacing:.2px}
+    .stephead .meta{color: var(--muted); font-size:11px; margin-top:4px; line-height:1.55}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .kbd{
+      font-family: var(--mono);
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+      color: rgba(232,238,255,.92);
+    }
+    pre{
+      margin:10px 0 8px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+      overflow:auto;
+      font-family: var(--mono);
+      font-size:12px;
+      line-height:1.65;
+      color: rgba(232,238,255,.95);
+      white-space:pre;
+    }
+    .hr{height:1px; background: rgba(124,92,255,.18); margin: 18px 0}
+    .tablewrap{overflow:auto; border:1px solid rgba(255,255,255,.12); border-radius:14px; background: rgba(0,0,0,.18); margin:10px 0 14px}
+    table{width:100%; border-collapse:collapse; font-size:12px}
+    th,td{padding:10px 10px; border-bottom:1px solid rgba(255,255,255,.08); vertical-align:top}
+    th{color: rgba(232,238,255,.92); text-align:left; background: rgba(255,255,255,.03); position:sticky; top:0}
+    td{color: var(--muted)}
+    .rank{display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); font-size:11px}
+    .rank.best{border-color: rgba(55,214,122,.35); color: rgba(55,214,122,.9)}
+    .rank.good{border-color: rgba(0,229,255,.35); color: rgba(0,229,255,.9)}
+    .rank.ok{border-color: rgba(255,204,0,.35); color: rgba(255,204,0,.95)}
+    .rank.no{border-color: rgba(255,77,109,.35); color: rgba(255,77,109,.92)}
+    .check{
+      display:flex; align-items:flex-start; gap:10px;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      margin: 8px 0;
+    }
+    .check input{margin-top:3px}
+    .check label{color: var(--muted); line-height:1.7}
+    .footer{
+      padding:14px 22px;
+      border-top:1px solid rgba(124,92,255,.22);
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.75;
+    }
+    .mini{font-size:11px; color: var(--muted)}
+    .tip{
+      display:inline-block;
+      border:1px dashed rgba(0,229,255,.4);
+      border-radius:10px;
+      padding:2px 6px;
+      font-size:11px;
+      color: rgba(0,229,255,.9);
+      margin-left:6px;
+      cursor:help;
+    }
+    .soft{ color: rgba(232,238,255,.88); }
+    .biglist li{margin-bottom:8px}
+    .flag{display:inline-block; width:1.3em}
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>BRANCHE 1 — Country Switch</h1>
+          <div class="sub">Procédure Ultime ∞ — Version “débutant + ultra click par click”</div>
+        </div>
+      </div>
+
+      <div class="pillrow">
+        <div class="pill good">Zéro flou</div>
+        <div class="pill good">Langage simple</div>
+        <div class="pill good">Click par click</div>
+        <div class="pill warn">24 VPS (progressif)</div>
+        <div class="pill">FR_LOCAL</div>
+      </div>
+
+      <nav class="nav">
+        <h2>Sommaire</h2>
+        <a href="#s0">0 — Résultat final attendu<small>ce que tu dois obtenir à la fin</small></a>
+        <a href="#s1">1 — Règles & cadre propre<small>ce qu’on fait / ce qu’on ne fait pas</small></a>
+        <a href="#s2">2 — Mini-lexique (mots simples)<small>chaque mot expliqué comme à un ami</small></a>
+        <a href="#s3">3 — Plan complet A→Z<small>toutes les phases dans l’ordre</small></a>
+        <a href="#s4">4 — Choix recommandés (classés)<small>option préférée + alternatives</small></a>
+        <a href="#s4a">4A — Pays officiels (liste)<small>FR_LOCAL + 24 pays = 25 entrées</small></a>
+        <a href="#s4c">4B — Fournisseurs par ZONE<small>quel fournisseur pour quels pays</small></a>
+
+        <a href="#s5">5 — Préparation Windows (ultra guidée)<small>dossiers + outils + vérifs</small></a>
+        <a href="#s6">6 — Créer le projet (dossiers + Git)<small>anti-erreurs + anti-pertes</small></a>
+        <a href="#s7">7 — Inventory “tout est codé d’avance”<small>pays OFF/ON + champs à remplir</small></a>
+
+        <a href="#s8">8 — VPS (achat) ultra guidé<small>universel + checklist écran</small></a>
+        <a href="#s9">9 — VPS (configuration) ultra guidée<small>WireGuard serveur étape par étape</small></a>
+        <a href="#s10">10 — Profil client (.conf) ultra guidé<small>création + export + rangement</small></a>
+        <a href="#s11">11 — Test IP (preuve) ultra guidé<small>avant/après = OK</small></a>
+
+        <a href="#s12">12 — Écriture des scripts (officiel)<small>ordre exact quoi écrire, où</small></a>
+        <a href="#s13">13 — App Windows (WPF) ultra guidée<small>création solution + UI + boutons</small></a>
+        <a href="#s14">14 — Packaging & mise en ligne<small>installer + hash + page download</small></a>
+
+        <a href="#s15">15 — macOS (plan complet)<small>ce qu’on réutilise / ce qu’on change</small></a>
+        <a href="#s16">16 — iOS (plan complet)<small>chemin Apple officiel</small></a>
+
+        <a href="#s17">17 — Sécurité MAX (simple)<small>règles anti-galères</small></a>
+        <a href="#s18">18 — Checklists finales<small>si tout est coché : c’est prêt</small></a>
+      </nav>
+
+      <div class="toolbar">
+        <button class="primary" onclick="expandAll()">Tout déplier</button>
+        <button onclick="collapseAll()">Tout replier</button>
+        <button class="accent" onclick="window.scrollTo({top:0,behavior:'smooth'})">Retour haut</button>
+      </div>
+
+      <p class="mini" style="margin:10px 10px 0;">
+        Astuce : <span class="kbd">Ctrl</span> + <span class="kbd">F</span> pour chercher un mot.
+      </p>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <h1>PROCÉDURE OFFICIELLE — Country Switch ∞</h1>
+        <p>
+          Tu veux une <span class="soft"><strong>application perso</strong></span> qui te permet de choisir un pays (US/UK/...) et
+          que ton appareil utilise l’Internet de ce pays (grâce à un serveur dans ce pays).
+          <br><br>
+          <strong>Idée ultra simple :</strong>
+          <ul class="list biglist">
+            <li><strong>FR_LOCAL</strong> = pas de VPN (tu restes “normal”, France locale).</li>
+            <li><strong>US</strong> = tu te connectes à <strong>un serveur US</strong> et ton IP publique devient “US”.</li>
+            <li>Tu feras pareil pour 24 pays, mais <strong>au fur et à mesure</strong> (tu payes progressivement).</li>
+          </ul>
+          <strong>Important :</strong> tout est fait pour être <u>compréhensible</u> et <u>vérifiable</u>. À chaque étape : “Action” → “Contrôle”.
+        </p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>✅ Ce que tu obtiens à la fin</h3>
+            <p>Une app Windows utilisable : liste de pays, bouton Connect/Disconnect, preuve IP automatique, journaux (logs), et pays activables au fur et à mesure.</p>
+          </div>
+          <div class="card">
+            <h3>🧩 Comment tu avances sans te perdre</h3>
+            <p>Tu fais 1 pays “pilote” (ex : US). Une fois qu’il marche, tu répètes exactement la même recette pour les autres pays.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="main">
+
+        <h2 id="s0">0 — Résultat final attendu <span class="tag">BUT</span></h2>
+        <div class="callout good">
+          <strong>À la fin, tu dois pouvoir faire ceci :</strong>
+          <ul class="list biglist">
+            <li>Ouvrir l’app → voir “FR_LOCAL” et les pays que tu as activés.</li>
+            <li>Cliquer sur “US” → cliquer “Connect” → attendre → l’app affiche “Connected”.</li>
+            <li>L’app te montre une “preuve IP” : ton IP publique a changé et correspond au pays.</li>
+            <li>Cliquer “Disconnect” → tu reviens en FR_LOCAL.</li>
+          </ul>
+        </div>
+
+        <h2 id="s1">1 — Règles & cadre propre <span class="tag">CADRE</span></h2>
+        <div class="callout good">
+          <strong>Ce projet est un outil réseau propre :</strong> confidentialité, accès distant, stabilité, organisation par pays.
+        </div>
+        <div class="callout warn">
+          <strong>On ne construit pas un outil “contournement”.</strong><br>
+          On ne décrit pas de techniques agressives (rotation d’IP en boucle, automatismes de comportement, etc.).
+          L’app reste un “interrupteur de pays” propre, et l’usage doit rester propre.
+        </div>
+
+        <h2 id="s2">2 — Mini-lexique (mots simples) <span class="tag">ZÉRO JARGON</span></h2>
+        <div class="callout">
+          <strong>Lis ça une fois. Ensuite tout devient clair.</strong>
+        </div>
+        <ul class="list biglist">
+          <li><strong>Serveur</strong> : un ordinateur loué à distance. Il est dans un pays. Il a une “adresse internet” (IP) de ce pays.</li>
+          <li><strong>VPS</strong> : c’est juste le mot “pro” pour dire : “serveur loué”.</li>
+          <li><strong>IP</strong> : l’adresse de ton internet. Quand tu utilises le serveur US, ton internet “sort” avec l’IP US.</li>
+          <li><strong>VPN</strong> : un tunnel sécurisé entre ton appareil et le serveur.</li>
+          <li><strong>WireGuard</strong> : le système VPN qu’on utilise. Très stable, rapide, simple.</li>
+          <li><strong>Fichier .conf</strong> : un petit fichier texte qui contient “comment se connecter”. C’est ton “pass”.</li>
+          <li><strong>FR_LOCAL</strong> : mode “pas de VPN”.</li>
+          <li><strong>enabled</strong> (dans inventory) : “le pays est visible et cliquable”.</li>
+          <li><strong>deployed</strong> (dans inventory) : “le serveur de ce pays existe et j’ai le fichier .conf”.</li>
+        </ul>
+
+        <h2 id="s3">3 — Plan complet A→Z <span class="tag">ORDRE</span></h2>
+        <div class="callout good">
+          <strong>Tu suis cet ordre, sans sauter :</strong>
+          <ol class="list biglist">
+            <li>Préparer ton PC Windows (dossiers + outils).</li>
+            <li>Créer le projet (structure + Git).</li>
+            <li>Créer “inventory” (liste pays + ON/OFF + champs à remplir).</li>
+            <li>Créer 1 pays pilote : acheter 1 VPS (ex : US).</li>
+            <li>Configurer le VPS (WireGuard serveur).</li>
+            <li>Créer le fichier .conf client.</li>
+            <li>Tester : preuve IP (avant/après).</li>
+            <li>Écrire les scripts (ordre exact).</li>
+            <li>Créer l’app Windows (WPF) avec boutons.</li>
+            <li>Packaging (installer) + mise en ligne (download + hash).</li>
+            <li>Plan macOS + plan iOS (sans casser la méthode).</li>
+            <li>Répéter la recette pour les autres pays.</li>
+          </ol>
+        </div>
+
+        <h2 id="s4">4 — Choix recommandés (classés) <span class="tag">TOP</span></h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Décision</th>
+                <th>Choix conseillé</th>
+                <th>Pourquoi c’est le meilleur ici</th>
+                <th>Alternatives (si tu veux)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Technologie VPN</td>
+                <td><span class="rank best">WireGuard</span></td>
+                <td>Très stable + config courte + excellent pour “app perso”.</td>
+                <td><span class="rank ok">OpenVPN</span> • <span class="rank ok">IKEv2</span></td>
+              </tr>
+              <tr>
+                <td>Architecture pays</td>
+                <td><span class="rank best">1 VPS = 1 pays</span></td>
+                <td>Très lisible, pas de surprise, simple à répéter.</td>
+                <td><span class="rank ok">multi-pays sur un serveur</span> (plus complexe)</td>
+              </tr>
+              <tr>
+                <td>App Windows</td>
+                <td><span class="rank best">WPF (.NET / C#)</span></td>
+                <td>Windows natif, facile à packager, stable.</td>
+                <td><span class="rank good">Avalonia</span> • <span class="rank ok">Electron</span></td>
+              </tr>
+              <tr>
+                <td>Dépendances</td>
+                <td><span class="rank best">Piloter WireGuard installé</span></td>
+                <td>Tu contrôles via ton app, mais tu évites de recréer un moteur VPN.</td>
+                <td><span class="rank no">Coder un driver VPN</span> (trop risqué/lourd)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ADDED: Countries list -->
+        <h2 id="s4a">4A — Pays officiels (liste) <span class="tag">FR_LOCAL + 24 VPS</span></h2>
+        <div class="callout good">
+          <strong>Règle simple :</strong> ton système a <strong>25 entrées</strong> au total :
+          <ul class="list biglist">
+            <li><strong>1 entrée locale</strong> : <span class="kbd">FR_LOCAL</span> (pas de VPN).</li>
+            <li><strong>24 entrées VPS</strong> : un serveur dans le pays = une IP de ce pays = un profil WireGuard.</li>
+          </ul>
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Pays</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="kbd">FR_LOCAL</span></td><td><span class="flag">🇫🇷</span> France (local)</td><td>Pas de VPS, pas de VPN.</td></tr>
+              <tr><td><span class="kbd">US</span></td><td><span class="flag">🇺🇸</span> United States</td><td>VPS dans une ville US (ex: New York).</td></tr>
+              <tr><td><span class="kbd">UK</span></td><td><span class="flag">🇬🇧</span> United Kingdom</td><td>VPS UK (Londres).</td></tr>
+              <tr><td><span class="kbd">CA</span></td><td><span class="flag">🇨🇦</span> Canada</td><td>VPS Canada (Toronto/Montréal si dispo).</td></tr>
+              <tr><td><span class="kbd">AU</span></td><td><span class="flag">🇦🇺</span> Australie</td><td>VPS Australie (Sydney/Melbourne).</td></tr>
+              <tr><td><span class="kbd">DE</span></td><td><span class="flag">🇩🇪</span> Deutschland</td><td>VPS Allemagne.</td></tr>
+              <tr><td><span class="kbd">ES</span></td><td><span class="flag">🇪🇸</span> Espagne</td><td>VPS Espagne (si pas dispo : zone UE proche, voir section Fournisseurs).</td></tr>
+              <tr><td><span class="kbd">IT</span></td><td><span class="flag">🇮🇹</span> Italia</td><td>VPS Italie (si pas dispo : zone UE proche, voir section Fournisseurs).</td></tr>
+              <tr><td><span class="kbd">NL</span></td><td><span class="flag">🇳🇱</span> Nederland</td><td>VPS Pays-Bas.</td></tr>
+              <tr><td><span class="kbd">BE</span></td><td><span class="flag">🇧🇪</span> Belgique</td><td>VPS Belgique (si pas dispo : NL/FR/DE selon fournisseur).</td></tr>
+              <tr><td><span class="kbd">CH</span></td><td><span class="flag">🇨🇭</span> Suisse</td><td>VPS Suisse (si pas dispo : DE/FR selon fournisseur).</td></tr>
+              <tr><td><span class="kbd">SE</span></td><td><span class="flag">🇸🇪</span> Suède</td><td>VPS Suède.</td></tr>
+              <tr><td><span class="kbd">NO</span></td><td><span class="flag">🇳🇴</span> Norvège</td><td>VPS Norvège (si pas dispo : SE/DK selon fournisseur).</td></tr>
+              <tr><td><span class="kbd">DK</span></td><td><span class="flag">🇩🇰</span> Danemark</td><td>VPS Danemark.</td></tr>
+              <tr><td><span class="kbd">FI</span></td><td><span class="flag">🇫🇮</span> Finlande</td><td>VPS Finlande (souvent dispo chez fournisseurs nordiques).</td></tr>
+              <tr><td><span class="kbd">JP</span></td><td><span class="flag">🇯🇵</span> Japon</td><td>VPS Japon (Tokyo/Osaka).</td></tr>
+              <tr><td><span class="kbd">KR</span></td><td><span class="flag">🇰🇷</span> Corée du Sud</td><td>VPS Corée (Séoul).</td></tr>
+              <tr><td><span class="kbd">BR</span></td><td><span class="flag">🇧🇷</span> Brésil</td><td>VPS Brésil (São Paulo).</td></tr>
+              <tr><td><span class="kbd">MX</span></td><td><span class="flag">🇲🇽</span> Mexique</td><td>VPS Mexique (Mexico City).</td></tr>
+              <tr><td><span class="kbd">PT</span></td><td><span class="flag">🇵🇹</span> Portugal</td><td>VPS Portugal (si pas dispo : ES/FR selon fournisseur).</td></tr>
+              <tr><td><span class="kbd">PL</span></td><td><span class="flag">🇵🇱</span> Pologne</td><td>VPS Pologne.</td></tr>
+              <tr><td><span class="kbd">IE</span></td><td><span class="flag">🇮🇪</span> Irlande</td><td>VPS Irlande.</td></tr>
+              <tr><td><span class="kbd">AT</span></td><td><span class="flag">🇦🇹</span> Autriche</td><td>VPS Autriche (si pas dispo : DE selon fournisseur).</td></tr>
+              <tr><td><span class="kbd">NZ</span></td><td><span class="flag">🇳🇿</span> Nouvelle-Zélande</td><td>VPS NZ (Auckland).</td></tr>
+              <tr><td><span class="kbd">ZA</span></td><td><span class="flag">🇿🇦</span> Afrique du Sud</td><td>VPS Afrique du Sud (Johannesburg).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ADDED: Providers by zone -->
+        <h2 id="s4c">4B — Fournisseurs par ZONE (pour couvrir tous les pays) <span class="tag">SIMPLE & RÉALISTE</span></h2>
+        <div class="callout good">
+          <strong>But :</strong> Tu veux couvrir 24 pays. Aucun fournisseur “simple” ne les couvre tous.<br>
+          Donc on fait une stratégie propre : <strong>2 fournisseurs maximum</strong> (recommandé), ou <strong>3</strong> si besoin.
+        </div>
+
+        <div class="callout warn">
+          <strong>Important :</strong> ça ne casse pas ton code.<br>
+          Ton application ne voit que : <strong>Pays</strong> → <strong>Profil WireGuard (.conf)</strong> → <strong>Connect/Disconnect</strong>.<br>
+          Le fournisseur ne change que la partie “Achat du VPS” (les écrans du site), pas ta recette technique.
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Pays de ta liste (exemples)</th>
+                <th>Fournisseur recommandé</th>
+                <th>Pourquoi</th>
+                <th>Plan B</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>EUROPE (UE + voisins)</td>
+                <td>DE, NL, PL, IE, DK, SE, FI, PT, ES, IT, AT, BE, CH, NO</td>
+                <td><span class="rank best">OVHcloud (priorité)</span></td>
+                <td>Très solide en Europe + Canada/US possibles + entreprise FR.</td>
+                <td><span class="rank good">Hetzner</span> (si pays dispo) • <span class="rank ok">Scaleway</span> (FR/UE)</td>
+              </tr>
+              <tr>
+                <td>AMÉRIQUE DU NORD</td>
+                <td>US, CA</td>
+                <td><span class="rank best">OVHcloud (priorité)</span></td>
+                <td>Bon compromis coût/stabilité + régions NA.</td>
+                <td><span class="rank good">Vultr</span> (si tu veux une interface très simple)</td>
+              </tr>
+              <tr>
+                <td>ASIE</td>
+                <td>JP, KR</td>
+                <td><span class="rank best">Vultr (priorité)</span></td>
+                <td>Très bonne couverture Asia (Tokyo/Séoul) + gestion simple.</td>
+                <td><span class="rank ok">OVHcloud</span> (si dispo) • <span class="rank ok">DigitalOcean</span> (plus cher)</td>
+              </tr>
+              <tr>
+                <td>AMÉRIQUE LATINE</td>
+                <td>BR, MX</td>
+                <td><span class="rank best">Vultr (priorité)</span></td>
+                <td>Brésil et Mexique sont souvent mieux couverts par Vultr.</td>
+                <td><span class="rank ok">Autre fournisseur spécialisé</span> (si indisponible)</td>
+              </tr>
+              <tr>
+                <td>OCÉANIE</td>
+                <td>AU, NZ</td>
+                <td><span class="rank best">Vultr (priorité)</span></td>
+                <td>Couverture Australie + souvent Nouvelle-Zélande.</td>
+                <td><span class="rank ok">OVHcloud</span> (si dispo) • <span class="rank ok">DigitalOcean</span> (cher)</td>
+              </tr>
+              <tr>
+                <td>AFRIQUE</td>
+                <td>ZA</td>
+                <td><span class="rank best">Vultr (priorité)</span></td>
+                <td>Afrique du Sud : rares fournisseurs. Vultr est souvent le plus simple.</td>
+                <td><span class="rank ok">Fournisseur local</span> (si indisponible)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout good">
+          <strong>La stratégie la plus simple (recommandée) :</strong>
+          <ul class="list biglist">
+            <li><strong>Fournisseur A (Europe/NA) :</strong> OVHcloud</li>
+            <li><strong>Fournisseur B (reste du monde) :</strong> Vultr</li>
+          </ul>
+          <strong>Tu restes sur 2 panels maximum</strong> et ton code ne change pas.
+        </div>
+
+        <div class="hr"></div>
+
+        <h2 id="s5">5 — Préparation Windows (ultra guidée) <span class="tag">CLICK</span></h2>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left">
+              <div class="num">5.1</div>
+              <div>
+                <h4>Créer le dossier racine (exactement au bon endroit)</h4>
+                <div class="meta">
+                  But : éviter les problèmes de chemins (Bureau/OneDrive) et avoir un endroit fixe.
+                </div>
+              </div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Appuie sur <span class="kbd">Win</span> + <span class="kbd">E</span> (ouvre l’Explorateur de fichiers).</li>
+            <li>Dans la colonne gauche : clique sur <strong>Ce PC</strong>.</li>
+            <li>Au centre : double-clique sur <strong>Disque local (C:)</strong>.</li>
+            <li>Dans la zone vide : clic droit → <strong>Nouveau</strong> → <strong>Dossier</strong>.</li>
+            <li>Tape : <span class="kbd">BRANCHE1</span> puis appuie sur <span class="kbd">Entrée</span>.</li>
+            <li>Double-clique sur <strong>BRANCHE1</strong>.</li>
+            <li>Clic droit → Nouveau → Dossier → nom : <span class="kbd">CountrySwitch</span>.</li>
+            <li>Double-clique sur <strong>CountrySwitch</strong>.</li>
+            <li>Clic droit → Nouveau → Dossier → nom : <span class="kbd">branche1-country-switch</span>.</li>
+          </ol>
+          <div class="callout good">
+            <strong>Contrôle :</strong> tu dois pouvoir lire en haut (barre d’adresse) :
+            <span class="kbd">C:\BRANCHE1\CountrySwitch\branche1-country-switch</span>
+          </div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left">
+              <div class="num">5.2</div>
+              <div>
+                <h4>Ouvrir PowerShell au bon endroit (sans te tromper)</h4>
+                <div class="meta">
+                  PowerShell = une fenêtre où tu peux taper des commandes (comme un “terminal”).
+                </div>
+              </div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Dans l’Explorateur, reste dans le dossier : <span class="kbd">branche1-country-switch</span>.</li>
+            <li>Clique dans la barre d’adresse (en haut) → elle devient bleue.</li>
+            <li>Tape : <span class="kbd">powershell</span> puis <span class="kbd">Entrée</span>.</li>
+            <li>Une fenêtre bleue s’ouvre.</li>
+            <li>Regarde la ligne qui commence par <span class="kbd">PS</span> : elle doit contenir ton chemin.</li>
+          </ol>
+          <div class="callout good">
+            <strong>Contrôle :</strong> tu dois voir un truc du style :
+            <span class="kbd">PS C:\BRANCHE1\CountrySwitch\branche1-country-switch></span>
+          </div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left">
+              <div class="num">5.3</div>
+              <div>
+                <h4>Installer Git (pour sauver ton travail correctement)</h4>
+                <div class="meta">Git = “sauvegarde intelligente” (historique + retour arrière si besoin).</div>
+              </div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre ton navigateur.</li>
+            <li>Recherche : <strong>Git for Windows</strong>.</li>
+            <li>Télécharge l’installateur officiel.</li>
+            <li>Ouvre le fichier téléchargé → bouton <strong>Yes</strong> si Windows demande une autorisation.</li>
+            <li>Clique <strong>Next</strong> jusqu’à la fin (tu peux garder les choix par défaut).</li>
+            <li>Clique <strong>Install</strong> puis <strong>Finish</strong>.</li>
+          </ol>
+          <p><strong>Test :</strong> dans PowerShell :</p>
+          <pre>git --version</pre>
+          <div class="callout good"><strong>Contrôle :</strong> une version s’affiche (ex : 2.xx.x). Pas d’erreur.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left">
+              <div class="num">5.4</div>
+              <div>
+                <h4>Installer Visual Studio (pour l’app Windows)</h4>
+                <div class="meta">On va faire l’app avec une interface (boutons, liste de pays).</div>
+              </div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre ton navigateur.</li>
+            <li>Recherche : <strong>Visual Studio 2022 Community</strong>.</li>
+            <li>Télécharge “Community”.</li>
+            <li>Lance l’installateur.</li>
+            <li>Dans la liste de cases à cocher : coche <strong>.NET desktop development</strong>.</li>
+            <li>Clique <strong>Install</strong> et laisse finir.</li>
+            <li>Lance Visual Studio une fois (juste pour vérifier que ça marche).</li>
+          </ol>
+          <div class="callout good"><strong>Contrôle :</strong> Visual Studio s’ouvre sans message d’erreur.</div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 id="s6">6 — Créer le projet (dossiers + Git) <span class="tag">STRUCTURE</span></h2>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">6.1</div>
+              <div><h4>Créer les dossiers principaux</h4><div class="meta">On pose une structure claire, comme une armoire bien rangée.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Retourne dans l’Explorateur : <span class="kbd">C:\BRANCHE1\CountrySwitch\branche1-country-switch</span></li>
+            <li>Dans une zone vide → clic droit → Nouveau → Dossier → nom : <span class="kbd">docs</span></li>
+            <li>Répète pour créer : <span class="kbd">infra</span>, <span class="kbd">app</span>, <span class="kbd">secrets</span></li>
+          </ol>
+          <div class="callout good"><strong>Contrôle :</strong> tu vois 4 dossiers : docs / infra / app / secrets.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">6.2</div>
+              <div><h4>Créer le fichier “.gitignore” (anti fuite de clés)</h4><div class="meta">Ça empêche d’envoyer les secrets sur internet par accident.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Dans le dossier racine, clic droit → Nouveau → <strong>Document texte</strong>.</li>
+            <li>Nomme-le exactement : <span class="kbd">.gitignore</span> <span class="tip" title="Si Windows t'empêche, active 'Affichage > Extensions de noms de fichiers' dans l'explorateur.">?</span></li>
+            <li>Ouvre-le (double clic).</li>
+            <li>Colle ce texte :</li>
+          </ol>
+          <pre>secrets/
+*.key
+*.pem
+*.p12
+*.env
+bin/
+obj/
+*.user
+*.suo</pre>
+          <div class="callout good">
+            <strong>Contrôle :</strong> le fichier s’appelle bien “.gitignore” (pas “.gitignore.txt”).
+          </div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">6.3</div>
+              <div><h4>Initialiser Git (1 seule fois)</h4><div class="meta">Ça crée l’historique du projet.</div></div>
+            </div>
+          </summary>
+          <p>Dans PowerShell (ouvert au bon endroit) :</p>
+          <pre>cd C:\BRANCHE1\CountrySwitch\branche1-country-switch
+git init</pre>
+          <div class="callout good"><strong>Contrôle :</strong> tu vois un message du type “Initialized empty Git repository”.</div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 id="s7">7 — Inventory “tout est codé d’avance” <span class="tag">PAYS ON/OFF</span></h2>
+        <div class="callout good">
+          <strong>Le but :</strong> tu écris une fois la liste des pays + l’état ON/OFF.<br>
+          Ensuite, quand tu achètes un VPS, tu ne changes que 3–4 champs (IP / endpoint / profil).
+        </div>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">7.1</div>
+              <div><h4>Créer le fichier inventory.json</h4><div class="meta">C’est la “liste officielle” que ton app va lire.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre le dossier : <span class="kbd">infra</span></li>
+            <li>Clic droit → Nouveau → Document texte</li>
+            <li>Nomme-le : <span class="kbd">inventory.json</span></li>
+            <li>Ouvre-le avec le Bloc-notes.</li>
+            <li>Colle ta structure (celle qu’on a validée avant) : <strong>FR_LOCAL + 24 pays</strong> (liste section <a href="#s4a">4A</a>).</li>
+          </ol>
+          <div class="code-block">
+            <strong>Inventory.json (exemple formaté)</strong>
+            <pre><code class="language-json">
+{
+  "version": 1,
+  "default_mode": "FR_LOCAL",
+  "countries": [
+    { "id": "FR_LOCAL", "name": "France (Local / Direct)", "type": "local", "deployed": true, "gateway_ip": "", "wg_port": 0, "profile_name": "", "status": "LOCAL" },
+
+    { "id": "US", "name": "United States", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "US_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "UK", "name": "United Kingdom", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "UK_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "CA", "name": "Canada", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "CA_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "AU", "name": "Australia", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "AU_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "DE", "name": "Deutschland", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "DE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "ES", "name": "Espagne", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "ES_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "IT", "name": "Italia", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "IT_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "NL", "name": "Nederland", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "NL_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "BE", "name": "Belgique", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "BE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "CH", "name": "Suisse", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "CH_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "SE", "name": "Suède", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "SE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "NO", "name": "Norvège", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "NO_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "DK", "name": "Danemark", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "DK_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "FI", "name": "Finlande", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "FI_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "JP", "name": "Japon", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "JP_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "KR", "name": "Corée du Sud", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "KR_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "BR", "name": "Brésil", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "BR_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "MX", "name": "Mexique", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "MX_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "PT", "name": "Portugal", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "PT_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "PL", "name": "Pologne", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "PL_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "IE", "name": "Irlande", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "IE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "AT", "name": "Autriche", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "AT_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "NZ", "name": "Nouvelle-Zélande", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "NZ_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "ZA", "name": "Afrique du Sud", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "ZA_trafic", "status": "NOT_DEPLOYED" }
+  ]
+}               
+          </div>
+          <div class="callout good">
+            <strong>Contrôle :</strong> au début : FR_LOCAL a <span class="kbd">enabled:true</span> et les pays ont <span class="kbd">enabled:false</span>.
+          </div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">7.2</div>
+              <div><h4>Règle OFF/ON (super simple)</h4><div class="meta">Tu ne veux jamais que l’app “essaie” un pays non prêt.</div></div>
+            </div>
+          </summary>
+          <ul class="list biglist">
+            <li><strong>enabled = false</strong> → le pays est invisible ou grisé dans l’app.</li>
+            <li><strong>deployed = false</strong> → même si tu le vois, l’app refuse “Connect”.</li>
+            <li><strong>profile_path vide</strong> → l’app refuse “Connect” (sécurité anti erreur).</li>
+          </ul>
+          <div class="callout good"><strong>Contrôle :</strong> aucun pays non prêt ne doit pouvoir être connecté.</div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 id="s8">8 — VPS (achat) ultra guidé <span class="tag">PAYS PILOTE</span></h2>
+        <div class="callout good">
+          <strong>Règle :</strong> on commence par 1 pays pilote (ex : US).<br>
+          Une fois que US marche, tu répètes la même recette pour UK, CA, etc.
+        </div>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">8.1</div>
+              <div><h4>Créer un VPS (universel)</h4><div class="meta">Peu importe le fournisseur, les écrans se ressemblent toujours.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Connecte-toi sur le site du fournisseur VPS (choisi via la zone, voir <a href="#s4c">4B</a>).</li>
+            <li>Cherche un bouton qui ressemble à : <strong>Create</strong> / <strong>New</strong> / <strong>Deploy</strong> / <strong>Create server</strong>.</li>
+            <li>Quand on te demande <strong>le pays / la région</strong> : choisis <strong>United States</strong> (pour ton pilote US).</li>
+            <li>Quand on te demande <strong>l’OS</strong> : choisis <strong>Ubuntu LTS</strong> (souvent “Ubuntu 22.04 LTS” ou “Ubuntu 24.04 LTS”).</li>
+            <li>Quand on te demande la “taille” : choisis un petit plan (1 vCPU / 1GB RAM suffit pour WireGuard).</li>
+            <li>Quand on te demande la sécurité : choisis “SSH Key” si possible (sinon mot de passe temporaire).</li>
+            <li>Nomme le VPS : <span class="kbd">PAYS_trafic</span></li>
+            <li>Valide / paye / lance la création.</li>
+            <li>Attends que le statut soit “Running / Ready / Active”.</li>
+            <li>Copie l’IP publique affichée (ex : 203.0.113.10) → note-la dans un fichier notes.</li>
+          </ol>
+          <div class="callout good">
+            <strong>Contrôle :</strong> tu as 2 choses :
+            (1) une IP publique + (2) une façon de te connecter au serveur.
+          </div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 id="s9">9 — VPS (configuration) ultra guidée <span class="tag">SERVEUR VPN</span></h2>
+        <div class="callout">
+          <strong>Ce que tu fais ici :</strong><br>
+          Tu transformes ton VPS en “sortie internet” pour ton PC (ou téléphone plus tard).
+        </div>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.1</div>
+              <div><h4>Se connecter au VPS (depuis Windows)</h4><div class="meta">On va utiliser PowerShell.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre PowerShell.</li>
+            <li>Tape la commande suivante en remplaçant IP_DU_VPS par la vraie IP :</li>
+          </ol>
+          <pre>ssh root@IP_DU_VPS</pre>
+          <div class="callout warn">
+            Si tu n’as pas “root”, le fournisseur te donne souvent “ubuntu”. Dans ce cas :
+            <span class="kbd">ssh ubuntu@IP_DU_VPS</span>
+          </div>
+          <div class="callout good">
+            <strong>Contrôle :</strong> tu vois une invite de commande du serveur (pas de ton PC).
+          </div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.2</div>
+              <div><h4>Mettre à jour le serveur</h4><div class="meta">Ça évite des bugs et des failles.</div></div>
+            </div>
+          </summary>
+          <pre>sudo apt update
+sudo apt -y upgrade</pre>
+          <div class="callout good"><strong>Contrôle :</strong> aucune erreur rouge bloquante.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.3</div>
+              <div><h4>Ouvrir les portes nécessaires (pare-feu)</h4><div class="meta">On ouvre seulement ce qu’il faut : SSH + VPN.</div></div>
+            </div>
+          </summary>
+          <pre>sudo apt -y install ufw
+sudo ufw allow OpenSSH
+sudo ufw allow 51820/udp
+sudo ufw --force enable
+sudo ufw status</pre>
+          <div class="callout good">
+            <strong>Contrôle :</strong> tu vois “OpenSSH ALLOW” + “51820/udp ALLOW”.
+          </div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.4</div>
+              <div><h4>Installer WireGuard</h4><div class="meta">C’est le “moteur” du tunnel.</div></div>
+            </div>
+          </summary>
+          <pre>sudo apt -y install wireguard</pre>
+          <div class="callout good"><strong>Contrôle :</strong> pas d’erreur d’installation.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.5</div>
+              <div><h4>Créer les clés du serveur (1 fois)</h4><div class="meta">Une clé privée (à garder secrète) + une clé publique (partageable).</div></div>
+            </div>
+          </summary>
+          <pre>sudo mkdir -p /etc/wireguard
+umask 077
+wg genkey | tee /etc/wireguard/server.key | wg pubkey > /etc/wireguard/server.pub
+sudo cat /etc/wireguard/server.pub</pre>
+          <div class="callout warn"><strong>Règle :</strong> ne copie jamais <span class="kbd">server.key</span> ailleurs.</div>
+        
+  <div class="callout">
+    <h4>9.5.BIS — Mémo ULTRA CLAIR : quelles clés existent, où elles sont, et à quoi elles servent</h4>
+    <p>WireGuard, c’est <strong>2 machines</strong> (Serveur VPS + PC) et donc <strong>2 paires de clés</strong>. Chaque machine a sa <strong>clé privée</strong> (secret) et sa <strong>clé publique</strong> (partageable).</p>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Élément</th>
+          <th>Où c’est stocké ?</th>
+          <th>Comment l’obtenir (commande / clic) ?</th>
+          <th>Où on la colle ?</th>
+          <th>Règle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Serveur — PRIVATE KEY</strong></td>
+          <td>Sur le VPS</td>
+          <td><code>sudo cat /etc/wireguard/server.key</code></td>
+          <td>Dans <code>/etc/wireguard/wg0.conf</code> → section <code>[Interface]</code> → <code>PrivateKey = ...</code></td>
+          <td><strong>NE JAMAIS</strong> la mettre dans un fichier PC / Git / capture publique.</td>
+        </tr>
+        <tr>
+          <td><strong>Serveur — PUBLIC KEY</strong></td>
+          <td>Sur le VPS</td>
+          <td><code>sudo cat /etc/wireguard/server.pub</code></td>
+          <td>Dans le fichier PC <code>PAYS_trafic.conf</code> → section <code>[Peer]</code> → <code>PublicKey = ...</code></td>
+          <td>OK à partager (c’est normal).</td>
+        </tr>
+        <tr>
+          <td><strong>PC — PRIVATE KEY</strong></td>
+          <td>Sur ton PC (WireGuard)</td>
+          <td>
+            <ol>
+              <li>Ouvre l’app <strong>WireGuard</strong></li>
+              <li>Importe / crée le tunnel (ex: <strong>US Traffic</strong>)</li>
+              <li>Clique sur <strong>Edit</strong> (le crayon)</li>
+              <li>Dans <code>[Interface]</code> tu vois <code>PrivateKey = ...</code></li>
+            </ol>
+          </td>
+          <td>Dans le fichier PC <code>PAYS_trafic.conf</code> → section <code>[Interface]</code> → <code>PrivateKey = ...</code></td>
+          <td><strong>NE JAMAIS</strong> la coller côté serveur.</td>
+        </tr>
+        <tr>
+          <td><strong>PC — PUBLIC KEY</strong></td>
+          <td>Sur ton PC (WireGuard)</td>
+          <td>
+            <ol>
+              <li>WireGuard → tunnel → <strong>Edit</strong></li>
+              <li>Tu vois <strong>Public key</strong> (ou ligne <code>PublicKey</code> selon version)</li>
+              <li>Si tu ne la vois pas : sur le VPS, tu peux aussi la récupérer via <code>wg</code> une fois le peer ajouté.</li>
+            </ol>
+          </td>
+          <td>Dans <code>/etc/wireguard/wg0.conf</code> (serveur) → section <code>[Peer]</code> → <code>PublicKey = ...</code></td>
+          <td>OK à partager.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>Erreur classique #1 :</strong> mettre la <em>private key serveur</em> dans le fichier PC → tunnel KO.<br/>
+      <strong>Erreur classique #2 :</strong> mettre la <em>private key PC</em> dans le serveur → tunnel KO.<br/>
+      <strong>Règle simple :</strong> la <strong>PrivateKey</strong> d’une machine reste toujours sur cette machine.
+    </div>
+  </div>
+
+  <div class="callout ok">
+    <h4>Règle “TUNNEL ON / OFF” (à respecter à la lettre)</h4>
+    <ul>
+      <li><strong>TUNNEL = OFF</strong> quand tu modifies les fichiers (<code>wg0.conf</code>, <code>PAYS_trafic.conf</code>), quand tu copies/colles des clés, et quand tu changes les règles NAT/Firewall.</li>
+      <li><strong>TUNNEL = ON</strong> uniquement pour tester (IP publique, ping, handshake) une fois que tout est enregistré.</li>
+    </ul>
+  </div>
+
+</details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.6</div>
+              <div><h4>Créer le fichier de configuration du serveur</h4><div class="meta">On crée /etc/wireguard/wg0.conf</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre l’éditeur simple :</li>
+          </ol>
+          <pre>sudo nano /etc/wireguard/wg0.conf</pre>
+          <ol class="list biglist">
+            <li>Colle ce bloc :</li>
+          </ol>
+          <pre>[Interface]
+Address = 10.44.0.1/24
+ListenPort = 51820
+PrivateKey = (COLLE ICI LA Serveur — PRIVATE KEY)</pre>
+          <ol class="list biglist">
+            <li>Pour obtenir la clé privée du serveur :</li>
+          </ol>
+          <pre>sudo cat /etc/wireguard/server.key</pre>
+          <ol class="list biglist">
+            <li>Dans nano : tu colles la clé après <span class="kbd">PrivateKey =</span></li>
+            <li>Enregistrer : <span class="kbd">Ctrl</span> + <span class="kbd">O</span> → puis <span class="kbd">Entrée</span></li>
+            <li>Quitter nano : <span class="kbd">Ctrl</span> + <span class="kbd">X</span></li>
+          </ol>
+          <div class="callout good"><strong>Contrôle :</strong> le fichier existe et contient 3 lignes importantes (Address/ListenPort/PrivateKey).</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.7</div>
+              <div><h4>Autoriser le serveur à “faire passer” le trafic</h4><div class="meta">Sans ça, tu te connectes mais tu ne navigues pas.</div></div>
+            </div>
+          </summary>
+          <pre>echo "net.ipv4.ip_forward=1" | sudo tee /etc/sysctl.d/99-b1-ipforward.conf
+sudo sysctl -p /etc/sysctl.d/99-b1-ipforward.conf</pre>
+          <div class="callout good"><strong>Contrôle :</strong> tu vois “net.ipv4.ip_forward = 1”.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.8</div>
+              <div><h4>Activer la “sortie internet” (NAT) de façon persistante</h4><div class="meta">C’est la pièce qui fait sortir ton trafic avec l’IP du VPS.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Trouve le nom de la carte réseau “publique” :</li>
+          </ol>
+          <pre>ip route | grep default</pre>
+          <p>Tu verras un résultat avec <span class="kbd">dev</span> suivi d’un nom (ex : <span class="kbd">eth0</span> ou <span class="kbd">ens3</span>). Note ce nom : <span class="kbd">ETHX</span>.</p>
+          <ol class="list biglist">
+            <li>Applique les règles :</li>
+          </ol>
+          <pre>sudo iptables -t nat -A POSTROUTING -o ETHX -j MASQUERADE
+sudo iptables -A FORWARD -i wg0 -j ACCEPT
+sudo iptables -A FORWARD -o wg0 -j ACCEPT
+sudo apt -y install iptables-persistent</pre>
+          <p>Quand il te pose des questions, répond <strong>Yes</strong> (sauvegarder les règles).</p>
+          <div class="callout good"><strong>Contrôle :</strong> “iptables-persistent” est installé, et les règles sont sauvegardées.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">9.9</div>
+              <div><h4>Démarrer WireGuard maintenant + au démarrage</h4><div class="meta">Comme ça si le VPS redémarre, tout revient tout seul.</div></div>
+            </div>
+          </summary>
+          <pre>sudo systemctl enable wg-quick@wg0
+sudo systemctl start wg-quick@wg0
+sudo systemctl status wg-quick@wg0</pre>
+          <div class="callout good"><strong>Contrôle :</strong> tu vois “active (running)”.</div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 id="s10">10 — Profil client (.conf) ultra guidé <span class="tag">FICHIER PASS</span></h2>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">10.1</div>
+              <div><h4>Créer les clés du client (US)</h4><div class="meta">Le client = ton PC Windows (pour l’instant).</div></div>
+            </div>
+          </summary>
+          <pre>umask 077
+wg genkey | tee /etc/wireguard/client_US.key | wg pubkey > /etc/wireguard/client_US.pub
+sudo cat /etc/wireguard/client_US.pub</pre>
+          <div class="callout good"><strong>Contrôle :</strong> tu vois une clé publique (une longue ligne).</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">10.2</div>
+              <div><h4>Autoriser ce client dans le serveur (ajout “Peer”)</h4><div class="meta">On ajoute le client dans wg0.conf.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre wg0.conf :</li>
+          </ol>
+          <pre>sudo nano /etc/wireguard/wg0.conf</pre>
+          <ol class="list biglist">
+            <li>Descends tout en bas avec la flèche bas.</li>
+            <li>Ajoute ce bloc (en remplaçant PublicKey) :</li>
+          </ol>
+          <pre>[Peer]
+PublicKey = (COLLE ICI PC — PUBLIC KEY)
+AllowedIPs = 10.44.0.2/32</pre>
+          <ol class="list biglist">
+            <li>Enregistrer : <span class="kbd">Ctrl</span> + <span class="kbd">O</span> → <span class="kbd">Entrée</span></li>
+            <li>Quitter : <span class="kbd">Ctrl</span> + <span class="kbd">X</span></li>
+            <li>Redémarrer WireGuard :</li>
+          </ol>
+          <pre>sudo systemctl restart wg-quick@wg0</pre>
+          <div class="callout good"><strong>Contrôle :</strong> le service reste “running”.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">10.3</div>
+              <div><h4>Créer le fichier PAYS_trafic.conf</h4><div class="meta">C’est le fichier que ton PC va importer.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Affiche la clé privée client :</li>
+          </ol>
+          <pre>sudo cat /etc/wireguard/client_US.key</pre>
+          <ol class="list biglist">
+            <li>Affiche la clé publique serveur :</li>
+          </ol>
+          <pre>sudo cat /etc/wireguard/server.pub</pre>
+          <ol class="list biglist">
+            <li>Crée un fichier temporaire :</li>
+          </ol>
+          <pre>nano /tmp/PAYS_trafic.conf</pre>
+          <ol class="list biglist">
+            <li>Colle ce bloc (en remplaçant les clés et l’IP_DU_VPS) :</li>
+          </ol>
+          <pre>[Interface]
+PrivateKey = (COLLE ICI PC — PRIVATE KEY)
+Address = 10.44.0.2/32
+DNS = 1.1.1.1
+
+[Peer]
+PublicKey = (COLLE ICI Serveur — PUBLIC KEY)
+AllowedIPs = 0.0.0.0/0
+Endpoint = IP_DU_VPS:51820
+PersistentKeepalive = 25</pre>
+          <ol class="list biglist">
+            <li>Enregistrer : <span class="kbd">Ctrl</span> + <span class="kbd">O</span> → <span class="kbd">Entrée</span></li>
+            <li>Quitter : <span class="kbd">Ctrl</span> + <span class="kbd">X</span></li>
+          </ol>
+          <div class="callout good"><strong>Contrôle :</strong> le fichier existe : <span class="kbd">/tmp/PAYS_trafic.conf</span></div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">10.4</div>
+              <div><h4>Ranger le fichier sur ton PC Windows (au bon endroit)</h4><div class="meta">On le stocke dans “secrets” (hors Git).</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Sur le VPS : affiche le fichier :</li>
+          </ol>
+          <pre>cat /tmp/PAYS_trafic.conf</pre>
+          <ol class="list biglist">
+            <li>Copie tout le texte affiché (clic droit → copier, ou sélectionner puis copier).</li>
+            <li>Sur Windows : ouvre <span class="kbd">C:\BRANCHE1\CountrySwitch\branche1-country-switch\secrets</span></li>
+            <li>Crée des dossiers : <span class="kbd">exports</span> puis <span class="kbd">profiles_ready</span></li>
+            <li>Dans <span class="kbd">profiles_ready</span> : clic droit → Nouveau → Document texte</li>
+            <li>Nomme : <span class="kbd">PAYS_trafic.conf</span></li>
+            <li>Ouvre-le → colle le texte → Enregistrer.</li>
+          </ol>
+          <div class="callout good"><strong>Contrôle :</strong> tu vois bien : <span class="kbd">...\secrets\exports\profiles_ready\PAYS_trafic.conf</span></div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 id="s11">11 — Test IP (preuve) ultra guidé <span class="tag">OK/KO</span></h2>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">11.1</div>
+              <div><h4>Installer WireGuard sur Windows (juste pour tester)</h4><div class="meta">Test avant de coder l’app = tu évites de te perdre.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Ouvre ton navigateur.</li>
+            <li>Recherche : <strong>WireGuard for Windows</strong> (officiel).</li>
+            <li>Télécharge puis installe.</li>
+            <li>Ouvre WireGuard.</li>
+            <li>Clique : <strong>Import tunnel(s) from file</strong>.</li>
+            <li>Sélectionne : <span class="kbd">PAYS_trafic.conf</span>.</li>
+            <li>Clique : <strong>Activate</strong>.</li>
+          </ol>
+          <div class="callout good"><strong>Contrôle :</strong> WireGuard indique que le tunnel est “Active”.</div>
+        </details>
+
+        <details class="step" open>
+          <summary class="stephead">
+            <div class="left"><div class="num">11.2</div>
+              <div><h4>Preuve IP : avant / après</h4><div class="meta">Tu vérifies que ton IP change vraiment.</div></div>
+            </div>
+          </summary>
+          <ol class="list biglist">
+            <li>Désactive le tunnel (bouton “Deactivate”).</li>
+            <li>Va sur un site “What is my IP” (n’importe lequel).</li>
+            <li>Note l’IP (tu peux la coller dans un fichier Notes).</li>
+            <li>Active le tunnel “US”.</li>
+            <li>Rafraîchis la page “What is my IP”.</li>
+            <li>Note l’IP.</li>
+          </ol>
+          <div class="callout good">
+            <strong>Contrôle :</strong> l’IP a changé. Le pays affiché correspond aux USA.
+          </div>
+        </details>
+
+        <div class="hr"></div>
+
+        <h2 
+<section class="subblock">
+  <h3>11.X — Dépannage EXPRESS (si “le tunnel est ON mais l’IP ne change pas”)</h3>
+
+  <div class="callout warn">
+    <strong>Symptôme :</strong> WireGuard “Connected”, tu as Internet, mais ton IP publique reste celle de ta box.<br/>
+    <strong>Causes les plus fréquentes :</strong> IPv6 actif, AllowedIPs incorrect, NAT/forwarding serveur incomplet, mauvais “PublicKey” dans l’un des côtés, endpoint/port bloqué, ou tunnel importé qui n’est pas celui du projet.
+  </div>
+
+  <h4>11.X.1 — Vérifier que tu testes bien en IPv4 (sinon tu vois l’IPv6 de ta box)</h4>
+  <ol>
+    <li><strong>Dans WireGuard (PC)</strong> : assure-toi que <code>AllowedIPs</code> = <code>0.0.0.0/0</code> (et <strong>pas</strong> <code>::/0</code>).</li>
+    <li><strong>Dans Windows</strong> : désactive IPv6 sur la carte Wi‑Fi (tu l’as déjà fait, mais on le garde dans la procédure).</li>
+    <li><strong>Test IP en forçant IPv4</strong> (PowerShell) :</li>
+  </ol>
+  <pre class="codeblock"><code>curl -4 ifconfig.me/ip</code></pre>
+  <p>➡️ Si ce test renvoie l’IP du VPS, c’est OK. Si ça renvoie encore ta box, continue.</p>
+
+  <h4>11.X.2 — Vérifier le “handshake” côté serveur (preuve que le PC parle bien au VPS)</h4>
+  <p><strong>TUNNEL :</strong> ON (PC). Côté VPS (SSH) :</p>
+  <pre class="codeblock"><code>sudo wg</code></pre>
+  <p>Tu dois voir :</p>
+  <ul>
+    <li>Une section <strong>interface: wg0</strong></li>
+    <li>Un <strong>peer</strong> correspondant</li>
+    <li>Un champ <strong>latest handshake</strong> récent (il se met à jour quand le tunnel est actif)</li>
+  </ul>
+  <div class="callout">
+    <strong>Si “latest handshake: (none)”</strong> → problème de clés (PublicKey), endpoint, port UDP, ou tunnel pas actif.
+  </div>
+
+  <h4>11.X.3 — Vérifier NAT / Forward sur le VPS (sinon tu as un tunnel mais pas de “sortie Internet”)</h4>
+  <p><strong>TUNNEL :</strong> peut être OFF pour cette vérif.</p>
+  <pre class="codeblock"><code># Forwarding
+sysctl net.ipv4.ip_forward
+
+# NAT (MASQUERADE)
+sudo iptables -t nat -S | grep MASQUERADE
+
+# FORWARD rules (wg0)
+sudo iptables -S FORWARD | grep wg0</code></pre>
+
+  <p>Tu dois voir :</p>
+  <ul>
+    <li><code>net.ipv4.ip_forward = 1</code></li>
+    <li>Une règle <code>POSTROUTING -o &lt;interface-internet&gt; -j MASQUERADE</code> (souvent <code>eth0</code> ou <code>enp1s0</code>)</li>
+    <li>Des règles FORWARD acceptant <code>-i wg0</code> et <code>-o wg0</code></li>
+  </ul>
+
+  <h4>11.X.4 — Vérifier le fichier PC (PAYS_trafic.conf) : 4 lignes qui doivent être parfaites</h4>
+  <pre class="codeblock"><code>[Interface]
+PrivateKey = (clé privée du PC / WireGuard app)
+Address = 10.44.0.2/32
+DNS = 1.1.1.1
+
+[Peer]
+PublicKey = (clé publique du SERVEUR)
+Endpoint = (IP publique du VPS):51820
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25</code></pre>
+
+  <div class="callout warn">
+    <strong>Important :</strong> si tu vois <code>::/0</code> ou un AllowedIPs partiel, tu ne feras pas un “full tunnel” IPv4 correct.
+  </div>
+
+  <h4>11.X.5 — Vérifier le fichier SERVEUR (/etc/wireguard/wg0.conf) : 3 points</h4>
+  <pre class="codeblock"><code>[Interface]
+Address = 10.44.0.1/24
+ListenPort = 51820
+PrivateKey = (clé privée du serveur)
+
+[Peer]
+PublicKey = (clé publique du PC)
+AllowedIPs = 10.44.0.2/32</code></pre>
+
+  <h4>11.X.6 — Test “ping interne” (preuve que le tunnel passe)</h4>
+  <p><strong>TUNNEL :</strong> ON (PC).</p>
+  <ul>
+    <li><strong>PC → serveur WG</strong> : <code>ping 10.44.0.1</code></li>
+    <li><strong>Serveur → client WG</strong> : <code>ping 10.44.0.2</code> (si firewall Windows le permet)</li>
+  </ul>
+
+  <h4>11.X.7 — Si tu veux un test 100% infaillible sans dépendre du navigateur</h4>
+  <p>Sur le PC, lance :</p>
+  <pre class="codeblock"><code>curl -4 https://api.ipify.org
+curl -4 ifconfig.me/ip</code></pre>
+  <p>Les deux doivent retourner l’IP publique du VPS quand le tunnel est ON.</p>
+</section>
+
+
+  <script>
+    function expandAll(){ document.querySelectorAll('details.step').forEach(d=>d.open=true); }
+    function collapseAll(){ document.querySelectorAll('details.step').forEach(d=>d.open=false); }
+  </script>
+
+<section id="appendix_cmds" class="section">
+  <h2>ANNEXE — Commandes “copier/coller” (PC Windows & VPS Ubuntu)</h2>
+
+  <h3>A.1 — PC (PowerShell en Administrateur)</h3>
+  <pre class="codeblock"><code># IP publique (force IPv4)
+curl -4 ifconfig.me/ip
+
+# Voir les interfaces et leurs métriques
+Get-NetIPInterface | Sort-Object -Property InterfaceMetric | Format-Table -AutoSize
+
+# Mettre la métrique du tunnel WireGuard très prioritaire (exemple)
+Set-NetIPInterface -InterfaceAlias "PAYS_trafic" -InterfaceMetric 5
+
+# Mettre le Wi-Fi moins prioritaire (exemple)
+Set-NetIPInterface -InterfaceAlias "Wi-Fi" -InterfaceMetric 50</code></pre>
+
+  <div class="callout">
+    <strong>Note :</strong> les noms <code>InterfaceAlias</code> doivent correspondre à ce que tu vois dans <code>Get-NetIPInterface</code> (ex: <code>PAYS_trafic</code>, <code>US Traffic</code>, etc.).
+  </div>
+
+  <h3>A.2 — VPS (SSH root@IP)</h3>
+  <pre class="codeblock"><code># Statut WireGuard
+sudo systemctl status wg-quick@wg0
+
+# Démarrer / arrêter / relancer
+sudo systemctl start wg-quick@wg0
+sudo systemctl stop wg-quick@wg0
+sudo systemctl restart wg-quick@wg0
+
+# Voir la config active (handshake/peers)
+sudo wg
+
+# Voir les interfaces réseau (pour identifier eth0/enp1s0)
+ip a
+
+# Vérifier le forwarding
+sysctl net.ipv4.ip_forward
+
+# Vérifier NAT + FORWARD
+sudo iptables -t nat -S
+sudo iptables -S FORWARD</code></pre>
+
+  <h3>A.3 — Rappel “où je suis ?”</h3>
+  <ul>
+    <li><strong>Si tu es sur le VPS</strong> : le prompt ressemble à <code>root@PAYS_trafic-1:~#</code></li>
+    <li><strong>Si tu es sur le PC</strong> : tu vois <code>PS C:\Windows\System32&gt;</code> ou ton chemin projet.</li>
+  </ul>
+
+  <div class="callout ok">
+    <strong>Astuce anti-galère :</strong> garde toujours <strong>2 terminaux ouverts</strong> :
+    <ul>
+      <li>Terminal A = SSH (VPS)</li>
+      <li>Terminal B = PowerShell (PC)</li>
+    </ul>
+    Comme ça tu ne confonds jamais “où tu tapes la commande”.
+  </div>
+</section>
+
+</body>
+</html>
+<section id="s4b" class="section">
+  <h2>4B — Inventory.json (OFFICIEL) — Liste complète des pays (25) + état de déploiement</h2>
+  <div class="callout warn">
+    <strong>But :</strong> ce fichier est la <strong>source de vérité</strong> de CountrySwitch. Si un pays est <code>deployed:false</code> ou <code>gateway_ip:""</code>, ton app doit le traiter comme <strong>non disponible</strong> (et afficher “NOT_DEPLOYED”).<br/>
+    <strong>Important :</strong> tu ne remplis <code>gateway_ip</code> et <code>deployed</code> que quand le VPS est réellement prêt (WireGuard OK + NAT OK + test IP OK).
+  </div>
+
+  <h3>4B.1 — Copie/colle le fichier complet (exemple officiel)</h3>
+  <p>Chemin recommandé :</p>
+  <pre><code>infra/inventory.json</code></pre>
+
+  <p>Contenu :</p>
+  <pre class="codeblock"><code>{
+  "version": 1,
+  "default_mode": "FR_LOCAL",
+  "countries": [
+    { "id": "FR_LOCAL", "name": "France (Local / Direct)", "type": "local", "deployed": true,  "gateway_ip": "", "wg_port": 0, "profile_name": "", "status": "LOCAL" },
+
+    { "id": "US", "name": "United States", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "US_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "UK", "name": "United Kingdom", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "UK_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "CA", "name": "Canada", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "CA_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "AU", "name": "Australia", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "AU_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "DE", "name": "Deutschland", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "DE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "ES", "name": "Espagne", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "ES_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "IT", "name": "Italia", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "IT_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "NL", "name": "Nederland", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "NL_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "BE", "name": "Belgique", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "BE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "CH", "name": "Suisse", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "CH_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "SE", "name": "Suède", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "SE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "NO", "name": "Norvège", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "NO_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "DK", "name": "Danemark", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "DK_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "FI", "name": "Finlande", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "FI_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "JP", "name": "Japon", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "JP_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "KR", "name": "Corée du Sud", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "KR_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "BR", "name": "Brésil", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "BR_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "MX", "name": "Mexique", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "MX_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "PT", "name": "Portugal", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "PT_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "PL", "name": "Pologne", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "PL_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "IE", "name": "Irlande", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "IE_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "AT", "name": "Autriche", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "AT_trafic", "status": "NOT_DEPLOYED" },
+
+    { "id": "NZ", "name": "Nouvelle-Zélande", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "NZ_trafic", "status": "NOT_DEPLOYED" },
+    { "id": "ZA", "name": "Afrique du Sud", "type": "vps", "deployed": false, "gateway_ip": "", "wg_port": 51820, "profile_name": "ZA_trafic", "status": "NOT_DEPLOYED" }
+  ]
+}</code></pre>
+
+  <h3>4B.2 — Règles de mise à jour (quand tu ajoutes un VPS)</h3>
+  <ol>
+    <li><strong>Tu déploies 1 pays</strong> (ex: US) → tu obtiens l’IP publique du VPS (ex: <code>96.30.197.175</code>).</li>
+    <li>Tu mets <code>gateway_ip</code> = IP publique du VPS.</li>
+    <li>Tu mets <code>deployed</code> = <code>true</code>.</li>
+    <li>Tu mets <code>status</code> = <code>READY</code> (ou ton statut final).</li>
+    <li>Tu vérifies que le profil WireGuard local (<code>secrets/profiles_ready/PAYS_trafic.conf</code>) existe.</li>
+  </ol>
+
+  <div class="callout ok">
+    <strong>Mini-check :</strong> si tu actives le tunnel WireGuard du pays et que <code>curl ifconfig.me/ip</code> renvoie l’IP du VPS → ton pays peut passer en <code>READY</code>.
+  </div>
+</section>
+
+

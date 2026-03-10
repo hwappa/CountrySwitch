@@ -1,0 +1,19 @@
+ssh-keygen -R 96.30.197.175
+
+ssh root@96.30.197.175
+
+*5DmEjpdKn@%z@ox
+
+sudo systemctl status wg-quick@wg0   # vérifier
+sudo systemctl stop wg-quick@wg0     # arrêter
+sudo systemctl start wg-quick@wg0    # relancer
+sudo systemctl restart wg-quick@wg0  # redémarrer proprement
+
+Serveur clé privée : eMSug3xTCHiaJUCjJkiafAXUy3kgq/wK3Ig1X7VLWF8=
+
+Serveur clé publique  : P84rDlrBDnqeZLFMxPCt7Oks/iPWs2yMDTfj87b4G2I=
+
+Client clé publique : wVSd4L7mpFp/5CyUA8u63+9eH4jDQTvCHMEUDChnGlk=
+
+Clé privée WireGuard  : wMy7Fh3IAoWD9H7ZT4YGt0Pg3xxc4dh/oOAvmMyEKUk=
+

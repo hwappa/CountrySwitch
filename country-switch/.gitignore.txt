@@ -1,0 +1,9 @@
+secrets/
+*.key
+*.pem
+*.p12
+*.env
+bin/
+obj/
+*.user
+*.suo

@@ -1,0 +1,2901 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>COUNTRY SWITCH — PROCÉDURE APP V3 (MAX, A→Z, code complet)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --muted:#9bb0ff; --text:#eef2ff;
+      --accent:#7c5cff; --ok:#2dd4bf; --warn:#fbbf24; --bad:#fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; background:linear-gradient(180deg,var(--bg),#070a14); color:var(--text); font-family:var(--sans); }
+    header{ padding:30px 18px 14px; max-width:1180px; margin:0 auto; }
+    h1{ margin:0 0 8px; font-size:26px; letter-spacing:.2px; }
+    .sub{ color:rgba(238,242,255,.78); line-height:1.6; max-width:1100px; }
+    .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 60px; }
+    .card{ background:rgba(18,26,51,.92); border:1px solid rgba(124,92,255,.25);
+           border-radius:14px; padding:16px 16px; margin:14px 0; box-shadow:0 12px 32px rgba(0,0,0,.22); }
+    h2{ margin:0 0 10px; font-size:18px; }
+    h3{ margin:18px 0 8px; font-size:15px; color:#d6dcff; }
+    h4{ margin:12px 0 6px; font-size:13px; color:#d6dcff; }
+    ol{ margin:10px 0 6px 20px; }
+    li{ margin:8px 0; line-height:1.6; }
+    code, pre{ font-family:var(--mono); }
+    pre{ background:#0a0f22; border:1px solid rgba(124,92,255,.20); padding:12px; border-radius:12px; overflow:auto; }
+    .muted{ color:rgba(238,242,255,.78); }
+    a{ color:#b9b0ff; }
+    .hr{ height:1px; background:rgba(255,255,255,.08); margin:14px 0; }
+    .callout{ border-left:4px solid var(--accent); padding:10px 12px; background:rgba(124,92,255,.08); border-radius:10px; }
+    .danger{ border-left-color: var(--bad); background:rgba(251,113,133,.08); }
+    .success{ border-left-color: var(--ok); background:rgba(45,212,191,.08); }
+    .warning{ border-left-color: var(--warn); background:rgba(251,191,36,.08); }
+    .toc a{ text-decoration:none; }
+    .toc li{ margin:6px 0; }
+    .grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width: 980px){ .grid{ grid-template-columns:1fr 1fr; } }
+    .checklist label{ display:flex; gap:10px; align-items:flex-start; margin:8px 0; cursor:pointer; }
+    .checklist input{ margin-top:3px; }
+    .small{ font-size:12px; color:rgba(238,242,255,.72); }
+    .kbd{ display:inline-block; padding:1px 6px; border-radius:6px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); font-family:var(--mono); font-size:12px;}
+    .tag{ display:inline-flex; align-items:center; gap:6px; padding:2px 10px; border-radius:999px; font-size:12px;
+          border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); margin:0 0 10px 0; }
+    .tag .dot{ width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,.7); }
+    .tag.info{ border-color:rgba(185,176,255,.35); }
+    .tag.info .dot{ background:#b9b0ff; }
+    .tag.action{ border-color:rgba(45,212,191,.35); }
+    .tag.action .dot{ background:#2dd4bf; }
+    .tag.code{ border-color:rgba(251,191,36,.35); }
+    .tag.code .dot{ background:#fbbf24; }
+    .tag.check{ border-color:rgba(124,92,255,.45); }
+    .tag.check .dot{ background:#7c5cff; }
+    .tag.warn{ border-color:rgba(251,113,133,.40); }
+    .tag.warn .dot{ background:#fb7185; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>COUNTRY SWITCH — Procédure OFFICIELLE APP V3 (MAX)</h1>
+  <div class="sub">
+    <b>Objectif :</b> une application interne (non publique) qui pilote tes tunnels WireGuard par pays, à partir de
+    <code>infra/inventory.json</code> + profils <code>XX-trafic.conf</code> (ex : <code>US-trafic.conf</code>, <code>UK-trafic.conf</code>),
+    avec états (LOCAL / VPN), preuve IP, et logs. <br/><br/>
+    <b>Zéro raccourci :</b> chaque outil a sa procédure dédiée, chaque fichier à créer est nommé, chaque code est fourni en entier.
+    <br/><br/>
+    <span class="tag info"><span class="dot"></span>INFO</span>
+    <span class="tag action"><span class="dot"></span>ACTION</span>
+    <span class="tag code"><span class="dot"></span>CODE</span>
+    <span class="tag check"><span class="dot"></span>CHECK</span>
+    <span class="tag warn"><span class="dot"></span>ATTENTION</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card callout success">
+    <b>Cadre légal</b><br/>
+    Tu pilotes tes propres VPS et IP : OK. L’app doit rester un outil d’administration interne.
+    Ne l’utilise pas pour accéder à des systèmes sans autorisation ou contourner des règles/CGU.
+  </div>
+
+  <div class="card">
+    <h2>Table des matières</h2>
+    <ol class="toc">
+      <li><a href="#scope">1. Périmètre exact (ce que V1 fait / ne fait pas)</a></li>
+      <li><a href="#repo">2. Repo : arborescence officielle + création dossiers</a></li>
+      <li><a href="#inventory">3. Entrées : profils XX-trafic.conf + inventory.json (standard minimal)</a></li>
+      <li><a href="#win-tools">4. Windows : installer Git (pas à pas)</a></li>
+      <li><a href="#win-vscode">5. Windows : installer VS Code (pas à pas)</a></li>
+      <li><a href="#win-wg">6. Windows : installer WireGuard (pas à pas)</a></li>
+      <li><a href="#win-flutter">7. Windows : installer Flutter (pas à pas)</a></li>
+      <li><a href="#win-vs">8. Windows : installer Visual Studio C++ (si demandé) (pas à pas)</a></li>
+      <li><a href="#mac-tools">9. Mac : installer Xcode (pas à pas)</a></li>
+      <li><a href="#mac-cocoapods">10. Mac : installer CocoaPods (pas à pas)</a></li>
+      <li><a href="#mac-flutter">11. Mac : installer Flutter (pas à pas)</a></li>
+      <li><a href="#create-app">12. Création du projet Flutter (pas à pas)</a></li>
+      <li><a href="#deps">13. Dépendances Flutter (pas à pas)</a></li>
+      <li><a href="#files">14. Créer tous les fichiers de code (liste exhaustive)</a></li>
+      <li><a href="#code-dart">15. CODE COMPLET (Dart/Flutter) — copier/coller fichier par fichier</a></li>
+      <li><a href="#code-win">16. Windows : wireguard.exe + droits admin + intégration</a></li>
+      <li><a href="#code-ios">17. iOS : Xcode + Packet Tunnel + bridge Flutter (structure complète)</a></li>
+      <li><a href="#tests">18. Tests de validation (Windows + iOS)</a></li>
+      <li><a href="#packaging">19. Packaging interne (Windows/iOS)</a></li>
+      <li><a href="#done">20. Definition of Done (fin réelle)</a></li>
+    </ol>
+  </div>
+
+  <div class="card" id="scope">
+    <h2>1) Périmètre exact (V1)</h2>
+    <div class="tag info"><span class="dot"></span>INFO</div>
+    <h3>1.1 V1 fait</h3>
+    <ol>
+      <li>Affiche la liste des pays (inventory).</li>
+      <li>Gère un état LOCAL/VPN.</li>
+      <li>Connecte / Déconnecte un tunnel WireGuard :
+        <ul>
+          <li><b>Windows</b> : via <code>wireguard.exe</code> (pilotage service).</li>
+          <li><b>iOS</b> : via <b>NetworkExtension</b> (Packet Tunnel) + code natif.</li>
+        </ul>
+      </li>
+      <li>Affiche une preuve IP (bouton).</li>
+      <li>Écrit des logs.</li>
+      <li>Empêche “Connect” si pays NOT_DEPLOYED.</li>
+    </ol>
+    <h3>1.2 V1 ne fait pas (volontaire)</h3>
+    <ol>
+      <li>Ne déploie pas de VPS.</li>
+      <li>Ne génère pas de clés.</li>
+      <li>Ne publie pas d’app “grand public”.</li>
+      <li>Ne stocke pas de secrets dans Git.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="repo">
+    <h2>2) Repo : arborescence officielle + création dossiers</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <h3>2.1 Arborescence cible</h3>
+    <pre>construction/
+  infra/
+    inventory.json
+    wireguard/
+      profiles/
+        US-trafic.conf
+        UK-trafic.conf
+  app/
+    country_switch/
+      ui/
+        country_switch_ui/         (projet Flutter)
+      assets/
+        win/
+          wireguard.exe            (copie locale, optionnelle mais pratique)
+      logs/
+      docs/
+  dev/
+  secret/
+  .gitignore</pre>
+
+    <h3>2.2 Création des dossiers manquants (clic par clic)</h3>
+    <ol>
+      <li>Ouvre l’explorateur Windows (ou Finder sur Mac).</li>
+      <li>Va dans ton dossier <code>construction</code>.</li>
+      <li>Si <code>infra/wireguard/profiles</code> n’existe pas :
+        <ol>
+          <li>Ouvre <code>infra</code>.</li>
+          <li>Crée un dossier <code>wireguard</code>.</li>
+          <li>Ouvre <code>wireguard</code>.</li>
+          <li>Crée un dossier <code>profiles</code>.</li>
+        </ol>
+      </li>
+      <li>Si <code>app/country_switch</code> n’existe pas :
+        <ol>
+          <li>Ouvre <code>app</code>.</li>
+          <li>Crée <code>country_switch</code>.</li>
+          <li>Dans <code>country_switch</code>, crée : <code>ui</code>, <code>assets</code>, <code>logs</code>, <code>docs</code>.</li>
+          <li>Dans <code>assets</code>, crée : <code>win</code>.</li>
+        </ol>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card" id="inventory">
+    <h2>3) Entrées : profils XX-trafic.conf + inventory.json</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <h3>3.1 Placer les profils (clic par clic)</h3>
+    <ol>
+      <li>Va dans <code>construction/infra/wireguard/profiles</code>.</li>
+      <li>Copie/colle tes fichiers : <code>US-trafic.conf</code>, <code>UK-trafic.conf</code>, etc.</li>
+      <li>Vérifie que les extensions sont bien <code>.conf</code> (pas <code>.conf.txt</code>).</li>
+    </ol>
+
+    <div class="callout danger">
+      <b>ATTENTION (sécurité)</b><br/>
+      Un fichier <code>.conf</code> contient souvent <code>PrivateKey</code> (secret).
+      Ne le commit pas dans un repo public, ne le colle pas dans un chat, ne le partage pas.
+    </div>
+
+    <h3>3.2 Inventory minimal (structure attendue)</h3>
+    <div class="tag info"><span class="dot"></span>INFO</div>
+    <pre>{
+  "version": 1,
+  "default_mode": "FR",
+  "countries": [
+    {
+      "id": "FR_Locale",
+      "name": "France (Local / Direct)",
+      "type": "local",
+      "deployed": true,
+      "status": "LOCAL",
+      "gateway_ip": "90.101.187.43",
+      "wg_port": 0,
+      "wireguard": {
+        "client_conf_filename": "FR_Local.conf"
+      }
+    },
+    {
+      "id": "US",
+      "name": "United States",
+      "type": "vps",
+      "deployed": true,
+      "status": "DEPLOYED",
+      "gateway_ip": "96.30.197.175",
+      "wg_port": 51820,
+      "wireguard": {
+        "client_conf_filename": "US_trafic.conf"
+      }
+    }
+  ]   
+}</pre>
+
+    <h3>3.3 Vérifier inventory.json (clic par clic)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre VS Code.</li>
+      <li>Menu <b>File</b> → <b>Open Folder…</b> → sélectionne <code>construction</code>.</li>
+      <li>Dans l’arborescence, ouvre <code>infra/inventory.json</code>.</li>
+      <li>Vérifie qu’au moins <b>US</b> est en <code>DEPLOYED</code> et pointe sur <code>US-trafic.conf</code>.</li>
+      <li>Enregistre : <span class="kbd">Ctrl</span> + <span class="kbd">S</span>.</li>
+    </ol>
+  </div>
+
+  <!-- WINDOWS TOOLS -->
+  <div class="card" id="win-tools">
+    <h2>4) Windows : installer Git</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre ton navigateur.</li>
+      <li>Recherche : <b>Git for Windows</b>.</li>
+      <li>Télécharge l’installateur depuis le site officiel.</li>
+      <li>Lance l’installateur → clique <b>Next</b> à chaque étape → <b>Install</b>.</li>
+      <li>À la fin, ouvre PowerShell et tape :
+        <pre>git --version</pre>
+      </li>
+      <li>Si tu vois une version, Git est OK.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="win-vscode">
+    <h2>5) Windows : installer VS Code</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre ton navigateur.</li>
+      <li>Recherche : <b>Visual Studio Code download</b>.</li>
+      <li>Télécharge “User Installer”.</li>
+      <li>Lance l’installateur.</li>
+      <li>Quand tu vois “Additional Tasks”, coche :
+        <ul>
+          <li>Add to PATH</li>
+          <li>Add “Open with Code” to Explorer context menu</li>
+        </ul>
+      </li>
+      <li>Finish → lance VS Code.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="win-wg">
+    <h2>6) Windows : installer WireGuard</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre ton navigateur.</li>
+      <li>Recherche : <b>WireGuard for Windows</b> (site officiel).</li>
+      <li>Télécharge l’installateur.</li>
+      <li>Lance l’installateur → Install → Finish.</li>
+      <li>Ouvre WireGuard une fois (juste pour vérifier que ça s’ouvre).</li>
+    </ol>
+  </div>
+
+  <div class="card" id="win-flutter">
+    <h2>7) Windows : installer Flutter</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre ton navigateur.</li>
+      <li>Recherche : <b>Flutter install Windows</b> (documentation officielle).</li>
+      <li>Télécharge le SDK Flutter (zip).</li>
+      <li>Crée un dossier : <code>C:\src</code> (si pas existant).</li>
+      <li>Dézippe Flutter dans : <code>C:\src\flutter</code>.</li>
+      <li>Ajoute <code>C:\src\flutter\bin</code> au PATH (Variables d’environnement).</li>
+      <li>Ferme et rouvre PowerShell, puis :
+        <pre>flutter doctor</pre>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card" id="win-vs">
+    <h2>8) Windows : installer Visual Studio C++ (si Flutter le demande)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Si <code>flutter doctor</code> indique que Visual Studio manque :</li>
+      <li>Télécharge <b>Visual Studio Community</b>.</li>
+      <li>Dans l’installateur, coche :
+        <ul><li><b>Desktop development with C++</b></li></ul>
+      </li>
+      <li>Installe, puis relance :
+        <pre>flutter doctor</pre>
+      </li>
+    </ol>
+  </div>
+
+  <!-- MAC TOOLS -->
+  <div class="card" id="mac-tools">
+    <h2>9) Mac : installer Xcode</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre l’App Store sur ton Mac.</li>
+      <li>Recherche “Xcode”.</li>
+      <li>Installe.</li>
+      <li>Ouvre Xcode une fois.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="mac-cocoapods">
+    <h2>10) Mac : installer CocoaPods</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre Terminal.</li>
+      <li>Tape :
+        <pre>sudo gem install cocoapods</pre>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card" id="mac-flutter">
+    <h2>11) Mac : installer Flutter</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Télécharge Flutter pour macOS (doc officielle).</li>
+      <li>Dézippe dans <code>~/development/flutter</code>.</li>
+      <li>Ajoute au PATH (zsh) :
+        <pre>echo 'export PATH="$PATH:~/development/flutter/bin"' >> ~/.zshrc
+source ~/.zshrc</pre>
+      </li>
+      <li>Vérifie :
+        <pre>flutter doctor</pre>
+      </li>
+    </ol>
+  </div>
+
+  <!-- CREATE APP -->
+  <div class="card" id="create-app">
+    <h2>12) Créer le projet Flutter (au bon endroit)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre VS Code → <b>Open Folder…</b> → sélectionne <code>construction</code>.</li>
+      <li>Ouvre le terminal intégré VS Code : Terminal → New Terminal.</li>
+      <li>Dans le terminal :
+        <pre>cd C:\ClipFoundry\CountrySwitch\country-switch\app\country_switch\ui\country_switch_ui
+flutter create country_switch_ui</pre>
+      </li>
+      <li>Vérifie que tu as :
+        <pre>app/country_switch/ui/country_switch_ui</pre>
+      </li>
+      <li>Lance un test Windows :
+        <pre>cd C:\ClipFoundry\CountrySwitch\country-switch\app\country_switch\ui\country_switch_ui
+flutter run -d windows</pre>
+      </li>
+      <li>Si la fenêtre Flutter s’ouvre, c’est OK.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="deps">
+    <h2>13) Dépendances Flutter (une par une)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Dans le terminal, vérifie que tu es dans le projet :
+        <pre>cd C:\ClipFoundry\CountrySwitch\country-switch\app\country_switch\ui\country_switch_ui</pre>
+      </li>
+      <li>Ajoute HTTP (preuve IP) :
+        <pre>flutter pub add http</pre>
+      </li>
+      <li>Ajoute path (gestion chemins) :
+        <pre>flutter pub add path</pre>
+      </li>
+      <li>Ajoute path_provider (dossier app/logs) :
+        <pre>flutter pub add path_provider</pre>
+      </li>
+      <li>Ajoute shared_preferences (mémoriser le “base folder”) :
+        <pre>flutter pub add shared_preferences</pre>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card" id="files">
+    <h2>14) Créer tous les fichiers (liste exhaustive)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <p class="muted">Tu vas créer EXACTEMENT ces dossiers/fichiers dans <code>lib/</code>. Ensuite, tu copieras le code complet fourni section 15.</p>
+    <pre>lib/
+  main.dart
+  app_shell.dart
+  ui/
+    home_page.dart
+    theme.dart 
+    ui_kit.dart 
+    settings_page.dart
+    widgets/
+      country_tile.dart
+      section_header.dart
+  core/
+    constants.dart
+    models/
+      country.dart
+      inventory.dart
+      vpn_state.dart
+    services/
+      inventory_loader.dart
+      ip_check.dart
+      vpn_controller.dart
+    storage/
+      settings_store.dart
+      file_paths.dart
+    logging/
+      app_logger.dart
+  platforms/
+    platform_vpn.dart
+    windows/
+      windows_wireguard.dart
+    ios/
+      ios_vpn_stub.dart</pre>
+
+    <div class="callout warning">
+      Tu peux créer ces fichiers :
+      <ul>
+        <li>soit via VS Code (clic droit → New File / New Folder)</li>
+        <li>soit via terminal (mkdir / touch)</li>
+      </ul>
+      Choisis une seule méthode et reste cohérent.
+    </div>
+  </div>
+
+  <div class="card" id="code-dart">
+    <h2>15) CODE COMPLET (Dart/Flutter) — copier/coller fichier par fichier</h2>
+    <div class="tag code"><span class="dot"></span>CODE</div>
+
+    <div class="callout warning">
+      <b>Important honnêteté :</b><br/>
+      Le code ci-dessous est complet pour la V1 Windows (pilotage WireGuard via <code>wireguard.exe</code>) + UI + inventory + logs + IP.
+      Pour iOS, la partie Flutter (bridge) est complète, mais le tunnel WireGuard iOS dépend d’Apple NetworkExtension + intégration WireGuardKit.
+      Je fournis la structure et le bridge complet ; la partie “moteur WireGuard iOS” est un bloc natif qui nécessite la librairie et les entitlements.
+    </div>
+
+    <h3>15.1 lib/core/constants.dart</h3>
+    <pre>import 'package:flutter/foundation.dart';
+
+class AppConstants {
+  static const String appName = 'Country Switch';
+  static const String settingsBaseFolderKey = 'base_folder_path';
+
+  /// Dans ton repo, les profils sont ici : infra/wireguard/profiles
+  /// L'app cherchera ce chemin à partir d'un "base folder" que tu définis dans l'UI.
+  static const String relativeInventoryPath = 'infra/inventory.json';
+  static const String relativeProfilesDir = 'infra/wireguard/profiles';
+
+  static const String ipCheckUrl = 'https://api.ipify.org?format=json';
+
+  static bool get isWindows => defaultTargetPlatform == TargetPlatform.windows;
+  static bool get isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+}</pre>
+
+    <h3>15.2 lib/core/models/country.dart</h3>
+    <pre>class Country {
+  final String id; // ex: "US"
+  final String name; // ex: "United States"
+  final String status; // DEPLOYED / NOT_DEPLOYED
+  final String clientConfFilename; // ex: "US-trafic.conf"
+
+  Country({
+    required this.id,
+    required this.name,
+    required this.status,
+    required this.clientConfFilename,
+  });
+
+  bool get isDeployed => status.toUpperCase() == 'DEPLOYED';
+
+  String get tunnelName {
+    // "US-trafic.conf" -> "US-trafic"
+    final fn = clientConfFilename;
+    if (fn.toLowerCase().endsWith('.conf')) {
+      return fn.substring(0, fn.length - 5);
+    }
+    return fn;
+  }
+
+  factory Country.fromJson(Map&lt;String, dynamic&gt; json) {
+    final wg = (json['wireguard'] as Map?) ?? {};
+    final filename = (wg['client_conf_filename'] ?? json['client_conf_filename'])?.toString() ?? '';
+    if (filename.isEmpty) {
+      throw FormatException('Country ${json['id']} has no wireguard.client_conf_filename');
+    }
+    return Country(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? (json['id'] ?? '')).toString(),
+      status: (json['status'] ?? 'NOT_DEPLOYED').toString(),
+      clientConfFilename: filename,
+    );
+  }
+}</pre>
+
+    <h3>15.3 lib/core/models/inventory.dart</h3>
+    <pre>import 'country.dart';
+
+class Inventory {
+  final List&lt;Country&gt; countries;
+
+  Inventory({required this.countries});
+
+  factory Inventory.fromJson(Map&lt;String, dynamic&gt; json) {
+    final list = (json['countries'] as List?) ?? const [];
+    final countries = list.map((e) {
+      if (e is! Map) throw FormatException('Invalid country entry in inventory.json');
+      return Country.fromJson(Map&lt;String, dynamic&gt;.from(e as Map));
+    }).toList();
+
+    countries.sort((a, b) =&gt; a.id.compareTo(b.id));
+    return Inventory(countries: countries);
+  }
+}</pre>
+
+    <h3>15.4 lib/core/models/vpn_state.dart</h3>
+    <pre>enum VpnMode { local, vpn }
+
+class VpnState {
+  final VpnMode mode;
+  final String? activeCountryId; // ex "US" if VPN active
+  final DateTime updatedAt;
+
+  const VpnState({
+    required this.mode,
+    required this.activeCountryId,
+    required this.updatedAt,
+  });
+
+  factory VpnState.local() =&gt; VpnState(mode: VpnMode.local, activeCountryId: null, updatedAt: DateTime.now());
+  factory VpnState.vpn(String countryId) =&gt; VpnState(mode: VpnMode.vpn, activeCountryId: countryId, updatedAt: DateTime.now());
+
+  bool get isVpn =&gt; mode == VpnMode.vpn;
+}</pre>
+
+    <h3>15.5 lib/core/storage/settings_store.dart</h3>
+    <pre>import 'package:shared_preferences/shared_preferences.dart';
+import '../constants.dart';
+
+class SettingsStore {
+  Future&lt;String?&gt; getBaseFolder() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(AppConstants.settingsBaseFolderKey);
+  }
+
+  Future&lt;void&gt; setBaseFolder(String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.settingsBaseFolderKey, path);
+  }
+}</pre>
+
+    <h3>15.6 lib/core/storage/file_paths.dart</h3>
+    <pre>import 'dart:io';
+import 'package:path/path.dart' as p;
+import '../constants.dart';
+
+class FilePaths {
+  /// Base folder = dossier racine "construction" sur la machine
+  /// Exemple : C:\ValidationVideosApp\construction (ou autre)
+  static String inventoryPathFromBase(String baseFolder) {
+    return p.normalize(p.join(baseFolder, AppConstants.relativeInventoryPath));
+  }
+
+  static String profilesDirFromBase(String baseFolder) {
+    return p.normalize(p.join(baseFolder, AppConstants.relativeProfilesDir));
+  }
+
+  static File confFileFromBase(String baseFolder, String clientConfFilename) {
+    return File(p.normalize(p.join(profilesDirFromBase(baseFolder), clientConfFilename)));
+  }
+}</pre>
+
+    <h3>15.7 lib/core/logging/app_logger.dart</h3>
+    <pre>import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+
+class AppLogger {
+  Future&lt;File&gt; _logFile() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}${Platform.pathSeparator}country_switch.log.txt');
+    if (!await file.exists()) {
+      await file.create(recursive: true);
+    }
+    return file;
+  }
+
+  Future&lt;void&gt; log(String line) async {
+    final f = await _logFile();
+    final ts = DateTime.now().toIso8601String();
+    await f.writeAsString('[$ts] $line\n', mode: FileMode.append, flush: true);
+  }
+}</pre>
+
+    <h3>15.8 lib/core/services/ip_check.dart</h3>
+    <pre>import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../constants.dart';
+
+class IpCheckService {
+  Future&lt;String&gt; fetchPublicIp() async {
+    final uri = Uri.parse(AppConstants.ipCheckUrl);
+    final res = await http.get(uri).timeout(const Duration(seconds: 10));
+    if (res.statusCode != 200) {
+      throw Exception('IP check failed: HTTP ${res.statusCode}');
+    }
+    final data = jsonDecode(res.body) as Map&lt;String, dynamic&gt;;
+    final ip = (data['ip'] ?? '').toString().trim();
+    if (ip.isEmpty) throw Exception('IP check returned empty ip');
+    return ip;
+  }
+}</pre>
+
+    <h3>15.9 lib/platforms/platform_vpn.dart</h3>
+    <pre>import '../core/models/country.dart';
+
+abstract class PlatformVpn {
+  /// Connecter le pays. Retourne un message lisible (succès).
+  Future&lt;String&gt; connect({required String baseFolder, required Country country});
+
+  /// Déconnecter (retour local). Retourne un message lisible (succès).
+  Future&lt;String&gt; disconnect({required String baseFolder, required Country? activeCountry});
+
+  /// Optionnel : statut natif (non utilisé V1).
+  Future&lt;String&gt; nativeStatus();
+}</pre>
+
+    <h3>15.10 lib/platforms/windows/windows_wireguard.dart</h3>
+    <pre>import 'dart:io';
+import '../../core/models/country.dart';
+import '../../core/storage/file_paths.dart';
+import '../platform_vpn.dart';
+
+class WindowsWireGuardVpn implements PlatformVpn {
+  /// IMPORTANT :
+  /// - On préfère utiliser WireGuard officiel installé (Program Files).
+  /// - En fallback, tu peux aussi embarquer wireguard.exe dans assets et le copier au runtime.
+  static const String defaultWireGuardExe = r'C:\Program Files\WireGuard\wireguard.exe';
+
+  Future&lt;String&gt; _resolveWireGuardExe() async {
+    final f = File(defaultWireGuardExe);
+    if (await f.exists()) return defaultWireGuardExe;
+    throw Exception('wireguard.exe introuvable. Installe WireGuard for Windows, ou place wireguard.exe dans C:\\Program Files\\WireGuard\\');
+  }
+
+  @override
+  Future&lt;String&gt; connect({required String baseFolder, required Country country}) async {
+    final exe = await _resolveWireGuardExe();
+    final confFile = FilePaths.confFileFromBase(baseFolder, country.clientConfFilename);
+    if (!await confFile.exists()) {
+      throw Exception('Fichier conf introuvable: ${confFile.path}');
+    }
+
+    // Windows : nécessite souvent des droits admin.
+    final args = ['/installtunnelservice', confFile.path];
+    final result = await Process.run(exe, args);
+
+    if (result.exitCode != 0) {
+      throw Exception('WireGuard connect failed (exit ${result.exitCode}): ${result.stderr}');
+    }
+    return 'Tunnel installé: ${country.tunnelName}';
+  }
+
+  @override
+  Future&lt;String&gt; disconnect({required String baseFolder, required Country? activeCountry}) async {
+    final exe = await _resolveWireGuardExe();
+    if (activeCountry == null) {
+      return 'Aucun tunnel actif (état déjà local).';
+    }
+    final args = ['/uninstalltunnelservice', activeCountry.tunnelName];
+    final result = await Process.run(exe, args);
+
+    if (result.exitCode != 0) {
+      throw Exception('WireGuard disconnect failed (exit ${result.exitCode}): ${result.stderr}');
+    }
+    return 'Tunnel désinstallé: ${activeCountry.tunnelName}';
+  }
+
+  @override
+  Future&lt;String&gt; nativeStatus() async {
+    return 'WindowsWireGuardVpn: status non implémenté V1';
+  }
+}</pre>
+
+    <h3>15.11 lib/platforms/ios/ios_vpn_stub.dart</h3>
+    <pre>import '../platform_vpn.dart';
+import '../../core/models/country.dart';
+
+/// Sur iOS, le pilotage WireGuard passe par NetworkExtension (Packet Tunnel).
+/// Cette classe est un "stub" côté Dart : le vrai travail se fait en Swift via MethodChannel.
+class IosVpnStub implements PlatformVpn {
+  @override
+  Future&lt;String&gt; connect({required String baseFolder, required Country country}) async {
+    throw UnimplementedError('iOS VPN connect doit être implémenté via MethodChannel (Swift).');
+  }
+
+  @override
+  Future&lt;String&gt; disconnect({required String baseFolder, required Country? activeCountry}) async {
+    throw UnimplementedError('iOS VPN disconnect doit être implémenté via MethodChannel (Swift).');
+  }
+
+  @override
+  Future&lt;String&gt; nativeStatus() async =&gt; 'iOS VPN: géré via Swift/NetworkExtension';
+}</pre>
+
+    <h3>15.12 lib/core/services/inventory_loader.dart</h3>
+    <pre>import 'dart:convert';
+import 'dart:io';
+import '../models/inventory.dart';
+import '../storage/file_paths.dart';
+
+class InventoryLoader {
+  Future&lt;Inventory&gt; loadFromBaseFolder(String baseFolder) async {
+    final inventoryPath = FilePaths.inventoryPathFromBase(baseFolder);
+    final f = File(inventoryPath);
+    if (!await f.exists()) {
+      throw Exception('inventory.json introuvable: $inventoryPath');
+    }
+    final raw = await f.readAsString();
+    final json = jsonDecode(raw) as Map&lt;String, dynamic&gt;;
+    return Inventory.fromJson(json);
+  }
+}</pre>
+
+    <h3>15.13 lib/core/services/vpn_controller.dart</h3>
+    <pre>import '../logging/app_logger.dart';
+import '../models/country.dart';
+import '../models/vpn_state.dart';
+import '../storage/settings_store.dart';
+import '../../platforms/platform_vpn.dart';
+import '../../platforms/windows/windows_wireguard.dart';
+import '../../platforms/ios/ios_vpn_stub.dart';
+import '../constants.dart';
+
+class VpnController {
+  final SettingsStore settings;
+  final AppLogger logger;
+
+  VpnState _state = VpnState.local();
+
+  VpnController({required this.settings, required this.logger});
+
+  VpnState get state => _state;
+
+  PlatformVpn _platform() {
+    if (AppConstants.isWindows) return WindowsWireGuardVpn();
+    if (AppConstants.isIOS) return IosVpnStub();
+    throw UnsupportedError('Plateforme non supportée en V1');
+  }
+
+  // Génère plusieurs variantes de conf pour éviter les erreurs US-trafic vs US_trafic
+  List<String> _candidateConfFilenames(String countryId) {
+    final id = countryId.trim();
+    final upper = id.toUpperCase();
+    final lower = id.toLowerCase();
+
+    return <String>[
+      '${upper}-trafic.conf',
+      '${upper}_trafic.conf',
+      '${lower}-trafic.conf',
+      '${lower}_trafic.conf',
+      '${id}-trafic.conf',
+      '${id}_trafic.conf',
+    ].toSet().toList();
+  }
+
+  Future<String> connect(Country country) async {
+    if (!country.isDeployed) {
+      throw Exception('Pays ${country.id} non déployé (NOT_DEPLOYED).');
+    }
+
+    final base = await settings.getBaseFolder();
+    if (base == null || base.trim().isEmpty) {
+      throw Exception('Base folder non défini. Va dans Settings et définis le dossier "construction".');
+    }
+
+    // Si déjà connecté au même pays : ne rien faire
+    if (_state.isVpn && _state.activeCountryId == country.id) {
+      await logger.log('CONNECT noop already on country=${country.id}');
+      return 'Déjà connecté à ${country.id}.';
+    }
+
+    // ✅ SWITCH DIRECT : si connecté à un autre pays, on déconnecte puis on attend un court délai.
+    if (_state.isVpn && _state.activeCountryId != null && _state.activeCountryId != country.id) {
+      final from = _state.activeCountryId!;
+      await logger.log('SWITCH start from=$from to=${country.id}');
+
+      // Déconnexion robuste
+      await disconnect();
+
+      // Pause courte pour laisser Windows libérer le service WireGuard
+      await logger.log('SWITCH wait after disconnect (windows service release)');
+      await Future.delayed(const Duration(milliseconds: 1200));
+    }
+
+    await logger.log('CONNECT start country=${country.id}');
+    final msg = await _platform().connect(baseFolder: base, country: country);
+
+    _state = VpnState.vpn(country.id);
+    await logger.log('CONNECT ok country=${country.id} msg="$msg"');
+
+    return msg;
+  }
+
+  Future<String> disconnect({Country? activeCountry}) async {
+    // Si déjà LOCAL : OK (et UI doit rester en LOCAL)
+    if (!_state.isVpn) {
+      _state = VpnState.local();
+      return 'Déjà en LOCAL.';
+    }
+
+    final base = await settings.getBaseFolder();
+    if (base == null || base.trim().isEmpty) {
+      // Sans baseFolder on ne peut pas retrouver les conf => on ne force pas une fausse déconnexion
+      throw Exception('Base folder non défini : impossible de déconnecter proprement.');
+    }
+
+    // Pays actif : soit fourni, soit via _state
+    final activeId = activeCountry?.id ?? _state.activeCountryId;
+
+    await logger.log('DISCONNECT start active=${activeId ?? "unknown"}');
+
+    // 1) Si on a un Country complet, on tente direct
+    if (activeCountry != null) {
+      final msg = await _platform().disconnect(baseFolder: base, activeCountry: activeCountry);
+      _state = VpnState.local();
+      await logger.log('DISCONNECT ok msg="$msg"');
+      return msg;
+    }
+
+    // 2) Sinon : on tente plusieurs variantes de conf (US-trafic vs US_trafic)
+    if (activeId != null && activeId.trim().isNotEmpty) {
+      Exception? lastError;
+
+      for (final conf in _candidateConfFilenames(activeId)) {
+        try {
+          final candidate = Country(
+            id: activeId,
+            name: activeId,
+            status: 'DEPLOYED',
+            clientConfFilename: conf,
+          );
+
+          await logger.log('DISCONNECT try conf="$conf"');
+          final msg = await _platform().disconnect(baseFolder: base, activeCountry: candidate);
+
+          // Si ça a marché => on passe LOCAL
+          _state = VpnState.local();
+          await logger.log('DISCONNECT ok conf="$conf" msg="$msg"');
+          return msg;
+        } catch (e) {
+          lastError = e is Exception ? e : Exception(e.toString());
+          await logger.log('DISCONNECT fail conf="$conf" err="$e"');
+        }
+      }
+
+      // Rien n’a marché => on NE force PAS LOCAL (sinon l’UI ment)
+      throw lastError ?? Exception('Déconnexion impossible : tunnel introuvable.');
+    }
+
+    // Aucun activeId => impossible de savoir quel tunnel couper
+    throw Exception('Déconnexion impossible : aucun pays actif détecté.');
+  }
+}</pre>
+
+    <h3>15.14 lib/ui/widgets/section_header.dart</h3>
+    <pre>import 'package:flutter/material.dart';
+
+class SectionHeader extends StatelessWidget {
+  final String title;
+  const SectionHeader({super.key, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+    );
+  }
+}</pre>
+
+    <h3>15.15 lib/ui/widgets/country_tile.dart</h3>
+    <pre>import 'package:flutter/material.dart';
+import '../../core/models/country.dart';
+
+class CountryTile extends StatelessWidget {
+  final Country country;
+  final bool isActive;
+  final VoidCallback? onConnect;
+
+  const CountryTile({
+    super.key,
+    required this.country,
+    required this.isActive,
+    required this.onConnect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final deployed = country.isDeployed;
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(child: Text(country.id)),
+        title: Text('${country.name} (${country.id})'),
+        subtitle: Text('Status: ${country.status} | Profil: ${country.clientConfFilename}'),
+        trailing: ElevatedButton(
+          onPressed: deployed ? onConnect : null,
+          child: Text(isActive ? 'Active' : 'Connect'),
+        ),
+      ),
+    );
+  }
+}</pre>
+
+    <h3>15.16 lib/ui/home_page.dart</h3>
+    <pre>import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import '../core/services/vpn_controller.dart';
+import '../core/models/country.dart';
+import '../core/models/vpn_state.dart';
+import '../core/storage/settings_store.dart';
+import '../core/logging/app_logger.dart';
+
+import 'theme.dart';
+import 'ui_kit.dart';
+import 'settings_page.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final SettingsStore settings;
+  late final AppLogger logger;
+  late final VpnController controller;
+
+  List<Country> countries = [];
+  bool loadingCountries = false;
+  bool switching = false;
+
+  String publicIp = '-';
+  String statusLine = 'Ready';
+
+  @override
+  void initState() {
+    super.initState();
+    settings = SettingsStore();
+    logger = AppLogger();
+    controller = VpnController(settings: settings, logger: logger);
+
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    setState(() => statusLine = 'Bootstrap…');
+    await _refreshIp();
+
+    final base = await settings.getBaseFolder();
+    if (base != null && base.trim().isNotEmpty) {
+      await _loadCountries();
+    } else {
+      setState(() => statusLine = 'Base folder non défini (Settings)');
+    }
+  }
+
+  Future<void> _openSettings() async {
+    if (switching) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SettingsPage(settings: settings, logger: logger),
+      ),
+    );
+
+    // ✅ Quand on revient des Settings : on recharge automatiquement
+    final base = await settings.getBaseFolder();
+    if (base != null && base.trim().isNotEmpty) {
+      await _loadCountries();
+      setState(() => statusLine = 'Settings updated ✓');
+    } else {
+      setState(() {
+        countries = [];
+        statusLine = 'Base folder non défini (Settings)';
+      });
+    }
+  }
+
+  Future<void> _loadCountries() async {
+    setState(() {
+      loadingCountries = true;
+      statusLine = 'Loading inventory…';
+    });
+
+    try {
+      final base = await settings.getBaseFolder();
+      if (base == null || base.trim().isEmpty) {
+        setState(() => statusLine = 'Base folder non défini');
+        return;
+      }
+
+      final inventoryPath = '$base\\infra\\inventory.json';
+      final f = File(inventoryPath);
+      if (!await f.exists()) {
+        throw Exception('inventory.json introuvable: $inventoryPath');
+      }
+
+      final raw = await f.readAsString();
+      final jsonData = jsonDecode(raw);
+
+      final parsed = _parseCountries(jsonData);
+      setState(() {
+        countries = parsed;
+        statusLine = 'Inventory loaded (${countries.length})';
+      });
+    } catch (e) {
+      setState(() => statusLine = 'Inventory error: $e');
+    } finally {
+      setState(() => loadingCountries = false);
+    }
+  }
+
+  List<Country> _parseCountries(dynamic jsonData) {
+    // Supporte plusieurs formats:
+    // - { "countries": [ ... ] }
+    // - { "pays": [ ... ] }
+    // - [ ... ]
+    dynamic list = jsonData;
+
+    if (jsonData is Map) {
+      if (jsonData['countries'] is List) list = jsonData['countries'];
+      if (jsonData['pays'] is List) list = jsonData['pays'];
+      if (jsonData['items'] is List) list = jsonData['items'];
+    }
+
+    if (list is! List) return [];
+
+    final out = <Country>[];
+    for (final item in list) {
+      if (item is! Map) continue;
+
+      final id = (item['id'] ?? item['code'] ?? item['country_code'] ?? '').toString();
+      if (id.trim().isEmpty) continue;
+
+      final name = (item['name'] ?? item['label'] ?? id).toString();
+
+      // Format "wireguard.client_conf_filename"
+      String? conf;
+      if (item['wireguard'] is Map) {
+        conf = (item['wireguard']['client_conf_filename'] ?? item['wireguard']['client_conf'] ?? '').toString();
+      }
+
+      // Formats alternatifs
+      conf ??= (item['clientConfFilename'] ?? item['client_conf_filename'] ?? item['profile_conf'] ?? '').toString();
+
+      // statut / deployed
+      final deployed = (item['deployed'] == true) ||
+          (item['status']?.toString().toUpperCase() == 'DEPLOYED');
+
+      out.add(Country(
+        id: id,
+        name: name,
+        status: deployed ? 'DEPLOYED' : 'NOT_DEPLOYED',
+        clientConfFilename: conf ?? '',
+      ));
+    }
+
+    return out;
+  }
+
+  Future<void> _refreshIp() async {
+    try {
+      final res = await http.get(Uri.parse('https://api.ipify.org?format=json'));
+      if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
+      final data = jsonDecode(res.body);
+      setState(() => publicIp = (data['ip'] ?? '-').toString());
+    } catch (e) {
+      setState(() => statusLine = 'IP check error: $e');
+    }
+  }
+
+  Future<void> _connect(Country c) async {
+    if (switching) return;
+
+    setState(() {
+      switching = true;
+      statusLine = 'Switching → ${c.id}…';
+    });
+
+    try {
+      final msg = await controller.connect(c);
+      await logger.log('UI connect ok msg="$msg"');
+      await _refreshIp();
+      setState(() => statusLine = 'Connected: ${c.id}');
+    } catch (e) {
+      setState(() => statusLine = 'Connect error: $e');
+    } finally {
+      setState(() => switching = false);
+    }
+  }
+
+  Future<void> _disconnect() async {
+    if (switching) return;
+
+    setState(() {
+      switching = true;
+      statusLine = 'Disconnecting…';
+    });
+
+    try {
+      final msg = await controller.disconnect();
+      await logger.log('UI disconnect ok msg="$msg"');
+      await _refreshIp();
+      setState(() => statusLine = 'Local');
+    } catch (e) {
+      setState(() => statusLine = 'Disconnect error: $e');
+    } finally {
+      setState(() => switching = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = controller.state;
+
+    return Theme(
+      data: AppTheme.build(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Country Switch'),
+          actions: [
+            // ✅ Bouton Settings
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_rounded),
+              onPressed: switching ? null : _openSettings,
+            ),
+
+            // ✅ Pills état (LOCAL/VPN)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Center(
+                child: StatusPill(
+                  label: state.isVpn ? 'VPN • ${state.activeCountryId}' : 'LOCAL',
+                  dot: state.isVpn ? AppTheme.ok : AppTheme.amber,
+                  borderColor: state.isVpn
+                      ? AppTheme.ok.withOpacity(0.45)
+                      : AppTheme.amber.withOpacity(0.45),
+                ),
+              ),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+            child: Column(
+              children: [
+                _HeaderPanel(
+                  statusLine: statusLine,
+                  publicIp: publicIp,
+                  onRefreshIp: switching ? null : _refreshIp,
+                  onReloadCountries: switching ? null : _loadCountries,
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: loadingCountries
+                      ? const Center(child: CircularProgressIndicator())
+                      : countries.isEmpty
+                          ? _EmptyState(onReload: _loadCountries)
+                          : _CountryGrid(
+                              countries: countries,
+                              state: state,
+                              busy: switching,
+                              onConnect: _connect,
+                            ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GhostButton(
+                        text: 'Disconnect',
+                        icon: Icons.link_off_rounded,
+                        onPressed: switching ? null : _disconnect,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AmberButton(
+                        text: 'Quick IP Check',
+                        icon: Icons.public_rounded,
+                        loading: switching,
+                        onPressed: switching ? null : _refreshIp,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderPanel extends StatelessWidget {
+  final String statusLine;
+  final String publicIp;
+  final VoidCallback? onRefreshIp;
+  final VoidCallback? onReloadCountries;
+
+  const _HeaderPanel({
+    required this.statusLine,
+    required this.publicIp,
+    required this.onRefreshIp,
+    required this.onReloadCountries,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Status', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(statusLine, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 14),
+          _InfoTile(
+            label: 'Public IP',
+            value: publicIp,
+            icon: Icons.public_rounded,
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: GhostButton(
+                  text: 'Reload Inventory',
+                  icon: Icons.refresh_rounded,
+                  onPressed: onReloadCountries,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GhostButton(
+                  text: 'Refresh IP',
+                  icon: Icons.speed_rounded,
+                  onPressed: onRefreshIp,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+
+  const _InfoTile({required this.label, required this.value, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.surface2.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.stroke, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: AppTheme.amber.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppTheme.amber.withOpacity(0.25)),
+            ),
+            child: Icon(icon, color: AppTheme.amber, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class _CountryGrid extends StatelessWidget {
+  final List<Country> countries;
+  final VpnState state;
+  final bool busy;
+  final Future<void> Function(Country) onConnect;
+
+  const _CountryGrid({
+    required this.countries,
+    required this.state,
+    required this.busy,
+    required this.onConnect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = [...countries]..sort((a, b) => a.id.compareTo(b.id));
+
+    return GridView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: sorted.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.15,
+      ),
+      itemBuilder: (context, i) {
+        final c = sorted[i];
+        final isActive = state.isVpn && state.activeCountryId == c.id;
+        final canTap = !busy && c.isDeployed;
+
+        return _CountryCard(
+          country: c,
+          active: isActive,
+          disabled: !canTap,
+          onTap: canTap ? () => onConnect(c) : null,
+        );
+      },
+    );
+  }
+}
+
+class _CountryCard extends StatelessWidget {
+  final Country country;
+  final bool active;
+  final bool disabled;
+  final VoidCallback? onTap;
+
+  const _CountryCard({
+    required this.country,
+    required this.active,
+    required this.disabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final border = active ? AppTheme.amber.withOpacity(0.55) : AppTheme.stroke;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.surface2.withOpacity(0.85),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: border, width: 1.2),
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: AppTheme.amber.withOpacity(0.12),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : [],
+        ),
+        child: Opacity(
+          opacity: disabled ? 0.5 : 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _FlagBubble(code: country.id),
+                  const Spacer(),
+                  StatusPill(
+                    label: active ? 'ACTIVE' : (country.isDeployed ? 'READY' : 'LOCKED'),
+                    dot: active ? AppTheme.ok : (country.isDeployed ? AppTheme.text2 : AppTheme.warn),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                country.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              Text(country.id, style: Theme.of(context).textTheme.bodySmall),
+              const Spacer(),
+              Container(
+                height: 38,
+                decoration: BoxDecoration(
+                  color: active ? AppTheme.amber.withOpacity(0.12) : AppTheme.surface.withOpacity(0.35),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppTheme.stroke, width: 1),
+                ),
+                child: Center(
+                  child: Text(
+                    active ? 'Active' : 'Connect',
+                    style: TextStyle(
+                      color: active ? AppTheme.amber : AppTheme.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FlagBubble extends StatelessWidget {
+  final String code;
+  const _FlagBubble({required this.code});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = code.toUpperCase();
+    return Container(
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: AppTheme.amber.withOpacity(0.14),
+        border: Border.all(color: AppTheme.amber.withOpacity(0.25)),
+      ),
+      child: Center(
+        child: Text(
+          label.length > 3 ? label.substring(0, 3) : label,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.6,
+            color: AppTheme.amber,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final Future<void> Function() onReload;
+  const _EmptyState({required this.onReload});
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.folder_open_rounded, size: 34, color: AppTheme.amber),
+          const SizedBox(height: 10),
+          Text('Aucun pays chargé', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Text(
+            'Définis le Base Folder puis recharge l’inventaire.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: 220,
+            child: AmberButton(
+              text: 'Reload Inventory',
+              icon: Icons.refresh_rounded,
+              onPressed: () => onReload(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</pre>
+
+    <h3>15.17 lib/app_shell.dart</h3>
+    <pre>import 'package:flutter/material.dart';
+import 'ui/home_page.dart';
+import 'ui/theme.dart';
+
+class AppShell extends StatelessWidget {
+  const AppShell({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Country Switch',
+      theme: AppTheme.build(),
+      home: const HomePage(),
+    );
+  }
+}</pre>
+
+    <h3>15.18 lib/main.dart</h3>
+    <pre>import 'package:flutter/material.dart';
+import 'app_shell.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const AppShell());
+}</pre>
+
+    <h3>15.19 lib/ui/theme.dart</h3>
+    <pre>import 'package:flutter/material.dart';
+
+class AppTheme {
+  // Palette A+C : noir profond, surfaces douces, ambre premium
+  static const Color bg = Color(0xFF0B0D10);
+  static const Color surface = Color(0xFF12161C);
+  static const Color surface2 = Color(0xFF161B22);
+  static const Color stroke = Color(0xFF222A35);
+
+  static const Color amber = Color(0xFFFFB300);
+  static const Color amber2 = Color(0xFFFFA000);
+
+  static const Color text = Color(0xFFEFF2F7);
+  static const Color text2 = Color(0xFF9AA4B2);
+
+  static const Color ok = Color(0xFF19E6A0);
+  static const Color warn = Color(0xFFFF5252);
+
+  static ThemeData build() {
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: bg,
+      fontFamily: null, // garde la police système (propre)
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: amber,
+        brightness: Brightness.dark,
+        background: bg,
+        surface: surface,
+      ),
+    );
+
+    return base.copyWith(
+      cardTheme: const CardThemeData(
+        elevation: 0,
+        color: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: stroke, width: 1),
+        ),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+      dividerTheme: const DividerThemeData(
+        color: stroke,
+        thickness: 1,
+        space: 1,
+      ),
+      textTheme: base.textTheme.copyWith(
+        titleLarge: base.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+          color: text,
+        ),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: text,
+        ),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(
+          color: text,
+        ),
+        bodySmall: base.textTheme.bodySmall?.copyWith(
+          color: text2,
+        ),
+      ),
+    );
+  }
+}</pre>
+
+    <h3>15.20 lib/ui/ui_kit.dart</h3>
+    <pre>import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'theme.dart';
+
+class GlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Mix A+C : surface + léger blur (Apple vibe) mais très discret
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: AppTheme.surface.withOpacity(0.82),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppTheme.stroke, width: 1),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class StatusPill extends StatelessWidget {
+  final String label;
+  final Color dot;
+  final Color? borderColor;
+
+  const StatusPill({
+    super.key,
+    required this.label,
+    required this.dot,
+    this.borderColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppTheme.surface2.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: borderColor ?? AppTheme.stroke, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppTheme.text,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AmberButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final IconData? icon;
+
+  const AmberButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.loading = false,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = onPressed == null || loading;
+    return SizedBox(
+      height: 44,
+      child: ElevatedButton(
+        onPressed: disabled ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.amber,
+          foregroundColor: Colors.black,
+          disabledBackgroundColor: AppTheme.stroke,
+          disabledForegroundColor: AppTheme.text2,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (loading)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+              )
+            else if (icon != null)
+              Icon(icon, size: 18),
+            if (loading || icon != null) const SizedBox(width: 10),
+            Text(text, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class GhostButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  const GhostButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = onPressed == null;
+    return SizedBox(
+      height: 44,
+      child: OutlinedButton(
+        onPressed: disabled ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppTheme.text,
+          side: const BorderSide(color: AppTheme.stroke, width: 1),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          backgroundColor: AppTheme.surface2.withOpacity(0.2),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) Icon(icon, size: 18),
+            if (icon != null) const SizedBox(width: 10),
+            Text(text, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}</pre>
+
+    <h3>15.21 lib/ui/settings_page.dart</h3>
+    <pre>import 'package:flutter/material.dart';
+import '../core/storage/settings_store.dart';
+import '../core/logging/app_logger.dart';
+import 'theme.dart';
+import 'ui_kit.dart';
+
+class SettingsPage extends StatefulWidget {
+  final SettingsStore settings;
+  final AppLogger logger;
+
+  const SettingsPage({
+    super.key,
+    required this.settings,
+    required this.logger,
+  });
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  final _ctrl = TextEditingController();
+  String status = '—';
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrent();
+  }
+
+  Future<void> _loadCurrent() async {
+    setState(() {
+      busy = true;
+      status = 'Loading…';
+    });
+
+    final current = await widget.settings.getBaseFolder();
+    _ctrl.text = current ?? '';
+    setState(() {
+      busy = false;
+      status = current == null || current.isEmpty ? 'Aucun Base Folder défini' : 'Chargé';
+    });
+  }
+
+  Future<void> _save() async {
+    final path = _ctrl.text.trim();
+    if (path.isEmpty) {
+      setState(() => status = '❌ Chemin vide');
+      return;
+    }
+
+    setState(() {
+      busy = true;
+      status = 'Saving…';
+    });
+
+    try {
+      await widget.settings.setBaseFolder(path);
+      await widget.logger.log('SETTINGS base_folder set="$path"');
+      setState(() => status = '✅ Sauvegardé');
+    } catch (e) {
+      setState(() => status = '❌ Erreur: $e');
+    } finally {
+      setState(() => busy = false);
+    }
+  }
+
+  Future<void> _reset() async {
+    setState(() {
+      busy = true;
+      status = 'Reset…';
+    });
+
+    try {
+      await widget.settings.clearBaseFolder();
+      await widget.logger.log('SETTINGS base_folder cleared');
+      _ctrl.text = '';
+      setState(() => status = '✅ Réinitialisé');
+    } catch (e) {
+      setState(() => status = '❌ Erreur: $e');
+    } finally {
+      setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: AppTheme.build(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Settings'),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+            child: Column(
+              children: [
+                GlassCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Base Folder Path', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Le dossier racine qui contient infra/, app/, secret/, docs/.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _ctrl,
+                        enabled: !busy,
+                        decoration: InputDecoration(
+                          hintText: r'Ex: C:\ClipFoundry\CountrySwitch\country-switch',
+                          filled: true,
+                          fillColor: AppTheme.surface2.withOpacity(0.55),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppTheme.stroke),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppTheme.stroke),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: AppTheme.amber.withOpacity(0.9), width: 1.2),
+                          ),
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(status, style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GhostButton(
+                        text: 'Reset',
+                        icon: Icons.restart_alt_rounded,
+                        onPressed: busy ? null : _reset,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AmberButton(
+                        text: 'Save',
+                        icon: Icons.save_rounded,
+                        loading: busy,
+                        onPressed: busy ? null : _save,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                GhostButton(
+                  text: 'Reload current value',
+                  icon: Icons.refresh_rounded,
+                  onPressed: busy ? null : _loadCurrent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}</pre>
+
+  </div>
+
+  <div class="card" id="code-win">
+    <h2>16) Windows : wireguard.exe + admin + intégration (ultra clair)</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <h3>16.1 Tester manuellement AVANT l’app</h3>
+    <ol>
+      <li>Ouvre PowerShell en admin :
+        <ul>
+          <li>Menu Démarrer → tape “PowerShell”.</li>
+          <li>Clic droit → “Exécuter en tant qu’administrateur”.</li>
+        </ul>
+      </li>
+      <li>Lance (adapte le chemin du conf) :
+        <pre>"C:\Program Files\WireGuard\wireguard.exe" /installtunnelservice "C:\...\construction\infra\wireguard\profiles\US-trafic.conf"</pre>
+      </li>
+      <li>Vérifie l’IP dans un navigateur.</li>
+      <li>Stop :
+        <pre>"C:\Program Files\WireGuard\wireguard.exe" /uninstalltunnelservice "US-trafic"</pre>
+      </li>
+      <li>Revérifie l’IP (retour FAI).</li>
+    </ol>
+
+    <h3>16.2 Lancer l’app Windows (clic par clic)</h3>
+    <ol>
+      <li>Dans VS Code, terminal dans le projet Flutter :
+        <pre>cd C:\ClipFoundry\CountrySwitch\country-switch\app\country_switch\ui\country_switch_ui</pre>
+      </li>
+      <li>Lance :
+        <pre>flutter run -d windows</pre>
+      <li>Procédure de relancement :
+        <pre>flutter clean
+flutter pub get
+flutter run -d windows
+</pre>
+      </li>
+      <li>Dans l’app :
+        <ol>
+          <li>Dans “Base folder path”, mets le chemin de ton dossier <code>construction</code> (ex: <code>C:\\...\\construction</code>).</li>
+          <li>Clique <b>Save</b>.</li>
+          <li>Tu dois voir les pays.</li>
+          <li>Clique “Vérifier IP” : note l’IP.</li>
+          <li>Clique “Connect” sur US : l’IP doit changer.</li>
+          <li>Clique “Disconnect” : IP revient.</li>
+        </ol>
+      </li>
+    </ol>
+
+    <div class="callout warning">
+      Si “Connect” échoue avec un message d’accès refusé : exécute la fenêtre VS Code (ou l’app release) en administrateur.
+    </div>
+  </div>
+
+
+
+    <!-- PARTIE 17 : PACKAGING WINDOWS (INNO) -->
+  <div class="card" id="packaging-win-inno">
+    <h2>17) Packaging Windows (Release + Pack USB + Inno Setup) — PROCÉDURE OFFICIELLE</h2>
+
+    <div class="tag info"><span class="dot"></span>INFO</div>
+    <div class="callout">
+      <b>Objectif :</b> générer un <b>Setup.exe</b> propre qui installe :
+      <ul>
+        <li>l’app Windows Flutter (Release),</li>
+        <li>le dossier <code>VPN_BASE</code> (données / profils / inventory),</li>
+        <li>WireGuard (install silencieuse),</li>
+        <li>et lance ensuite l’app (optionnel) — <b>en administrateur</b>.</li>
+      </ul>
+      <div class="hr"></div>
+      <b>Principe de base :</b>
+      <ul>
+        <li><b>C:</b> = ta zone de travail (build + préparation).</li>
+        <li><b>D:</b> = ta clé USB (pack final à distribuer).</li>
+      </ul>
+    </div>
+
+    <div class="tag warn"><span class="dot"></span>ATTENTION</div>
+    <div class="callout danger">
+      <b>Erreur classique</b> : tu mets un <b>raccourci</b> <code>wireguard-installer.exe</code> dans <code>installers/</code> au lieu du vrai fichier.<br/>
+      ➜ Inno affiche alors : <b>Source file does not exist</b> (car il cherche un vrai .exe).<br/>
+      <div class="hr"></div>
+      <b>Règle :</b> dans <code>installers/</code>, le fichier <code>wireguard-installer.exe</code> doit être un <b>vrai exécutable</b>, pas un .lnk.
+    </div>
+
+    <h3>17.1 Préparer la structure "PACK" (sur C: d’abord)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Sur ton PC, crée un dossier de travail (si pas déjà fait) :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK</pre>
+      </li>
+      <li>Dans <code>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\</code>, crée exactement cette structure :
+<pre>CLIPFOUNDRY_VPN_PACK\
+  app_dist\
+  vpn_base\
+  installers\
+</pre>
+      </li>
+      <li><b>Pourquoi ces dossiers ?</b>
+        <ul>
+          <li><code>app_dist</code> = contiendra <b>TOUT</b> le Release Flutter (le dossier complet).</li>
+          <li><code>vpn_base</code> = contiendra <b>VPN_BASE</b> (ton dossier data : inventory, profiles, etc.).</li>
+          <li><code>installers</code> = contiendra <code>wireguard-installer.exe</code> (le vrai exe).</li>
+          <li><code>inno</code> = contiendra ton script Inno <code>.iss</code>.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>17.2 Générer le Release Flutter (Windows)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ouvre <b>VS Code</b> sur ton projet Flutter (le dossier du projet).</li>
+      <li>Ouvre le terminal intégré (<b>Terminal → New Terminal</b>).</li>
+      <li>Va dans le projet (adapte ton chemin si besoin) :
+        <pre>cd C:\ClipFoundry\CountrySwitch\country-switch\app\country_switch\ui\country_switch_ui</pre>
+      </li>
+      <li>Build Release :
+        <pre>flutter build windows --release</pre>
+      </li>
+      <li>À la fin, ton Release est ici (chemin standard Flutter) :
+        <pre>build\windows\x64\runner\Release\</pre>
+      </li>
+    </ol>
+
+    <h3>17.3 Copier le Release → dans app_dist (IMPORTANT : remplacer ENTIÈREMENT)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <div class="callout warning">
+      <b>Règle d’or :</b> tu ne copies pas “juste l’exe”. Tu copies <b>tout le dossier Release</b> (exe + dll + data).
+      Sinon l’app ne démarre pas (ou manque des fichiers).
+    </div>
+
+    <ol>
+      <li>Va dans :
+        <pre>C:\ClipFoundry\CountrySwitch\country-switch\app\country_switch\ui\country_switch_ui\build\windows\x64\runner\Release\</pre>
+      </li>
+      <li>Copie <b>TOUT</b> le contenu du dossier <code>Release</code>.</li>
+      <li>Colle dans :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\app_dist\</pre>
+      </li>
+      <li><b>Important :</b> si <code>app_dist</code> contient déjà des fichiers :
+        <ul>
+          <li>supprime <b>tout</b> ce qu’il y a dedans,</li>
+          <li>puis recolle le Release complet.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>17.4 Placer VPN_BASE (données) au bon endroit</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Tu dois avoir un dossier nommé <b>INFRA</b> (avec ton <code>inventory.json</code>, <code>profiles</code>, etc.).</li>
+      <li>Copie ton dossier <b>VPN_BASE</b> ici :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\vpn_base\VPN_BASE\</pre>
+      </li>
+      <li>Vérifie que tu as bien :
+        <pre>...\vpn_base\VPN_BASE\infra\inventory.json
+...\vpn_base\VPN_BASE\infra\wireguard\profiles\XX-trafic.conf</pre>
+      </li>
+    </ol>
+
+    <h3>17.5 Mettre WireGuard Installer (LE VRAI EXE, pas un raccourci)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Télécharge WireGuard (installateur officiel Windows).</li>
+      <li>Tu dois obtenir un fichier du type :
+        <pre>wireguard-amd64-0.xx.x.msi  (ou équivalent)</pre>
+      </li>
+      <li>Si tu as un <code>.msi</code> :
+        <ul>
+          <li>Tu peux l’utiliser tel quel (Inno peut lancer un MSI),</li>
+          <li>OU tu le renommes en <code>wireguard-installer.msi</code>.</li>
+        </ul>
+      </li>
+      <li>Si tu as déjà un <code>.exe</code> officiel :
+        <ul>
+          <li>Renomme-le exactement :
+            <pre>wireguard-installer.exe</pre>
+          </li>
+        </ul>
+      </li>
+      <li>Place le fichier dans :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers\wireguard-installer.exe</pre>
+      </li>
+      <li><b>Vérification visuelle :</b> dans l’explorateur, colonne “Type” doit indiquer <b>Application</b>, pas <b>Raccourci</b>.</li>
+    </ol>
+
+    <h3>17.6 Installer Inno Setup (une fois)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Télécharge et installe <b>Inno Setup</b>.</li>
+      <li>Après installation, lance <b>Inno Setup Compiler</b>.</li>
+      <li>Option recommandé : crée un raccourci sur le bureau “Inno Setup”.</li>
+    </ol>
+
+    <h3>17.7 Créer le script Inno (.iss) au bon endroit</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Crée un fichier :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers\ClipFoundryVPN_CountrySwitch.iss</pre>
+      </li>
+      <li>Colle ton script Inno dedans (celui qui :
+        <ul>
+          <li>embarque <code>app_dist</code> → <code>{app}</code></li>
+          <li>embarque <code>VPN_BASE</code> → <code>{commonappdata}\ClipFoundryVPN\VPN_BASE</code></li>
+          <li>embarque <code>wireguard-installer.exe</code> → <code>{tmp}</code></li>
+          <li>lance WireGuard en silencieux</li>
+        </ul>
+      )</li>
+    </ol>
+
+      <h3>17.7 BIS SCRIPT INNO</h3>
+    <pre>#define MyAppName "ClipFoundry VPN"
+#define MyAppVersion "1.0.0"
+#define MyAppPublisher "ClipFoundry"
+#define MyAppExeName "country_switch_ui.exe"
+
+[Setup]
+AppId={{34CF1DE5-75C9-47DE-801D-C3542799C340}}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={autopf}\ClipFoundryVPN\CountrySwitch
+DefaultGroupName=ClipFoundryVPN
+
+; IMPORTANT: le setup final sort dans installers (même dossier que ce .iss)
+OutputDir={#SourcePath}
+OutputBaseFileName=ClipFoundryVPN_CountrySwitch_Setup
+
+Compression=lzma
+SolidCompression=yes
+WizardStyle=modern
+PrivilegesRequired=admin
+
+[Languages]
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "Créer une icône sur le bureau"; GroupDescription: "Raccourcis:"; Flags: unchecked
+
+[Files]
+; 1) App Flutter complète
+Source: "{#SourcePath}\..\app_dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; 2) VPN_BASE dans ProgramData (machine)
+Source: "{#SourcePath}\..\vpn_base\*"; DestDir: "{commonappdata}\ClipFoundryVPN\VPN_BASE"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; 3) WireGuard installer dans TEMP
+Source: "{#SourcePath}\wireguard-installer.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+
+[Icons]
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{tmp}\wireguard-installer.exe"; Parameters: "/install /quiet"; StatusMsg: "Installation de WireGuard..."; Flags: runhidden waituntilterminated
+Filename: "{app}\{#MyAppExeName}"; Description: "Lancer {#MyAppName}"; Flags: nowait postinstall skipifsilent</pre>
+
+
+
+    <h3>17.8 Points CRITIQUES à vérifier dans le .iss (avant compiler)</h3>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+
+    <div class="callout warning">
+      <b>Tout le packaging échoue si 1 seul chemin est faux.</b><br/>
+      Donc on vérifie <b>3 chemins Source</b> dans la section <code>[Files]</code>.
+    </div>
+
+    <ol>
+      <li><b>Source Release Flutter</b> :
+        <pre>Source: "C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\app_dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs</pre>
+      </li>
+      <li><b>Source VPN_BASE</b> :
+        <pre>Source: "C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\vpn_base\INFRA\*"; DestDir: "{commonappdata}\ClipFoundryVPN\VPN_BASE"; Flags: ignoreversion recursesubdirs createallsubdirs</pre>
+      </li>
+      <li><b>Source WireGuard installer</b> (le vrai fichier !) :
+        <pre>Source: "C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers\wireguard-installer.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall</pre>
+      </li>
+      <li><b>IMPORTANT : OutputDir</b> (là où le setup final sera créé) :
+        <pre>OutputDir=C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers</pre>
+      </li>
+      <li><b>IMPORTANT : Nom du setup final</b> :
+        <pre>OutputBaseFilename=ClipFoundryVPN_CountrySwitch_Setup</pre>
+      </li>
+      <li><b>IMPORTANT : droits admin</b> :
+        <pre>PrivilegesRequired=admin</pre>
+      </li>
+    </ol>
+
+    <h3>17.9 Compiler le setup avec Inno (clic par clic)</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Ferme Inno si déjà ouvert.</li>
+      <li>Clic droit sur <b>Inno Setup Compiler</b> → <b>Exécuter en tant qu’administrateur</b>.</li>
+      <li>Dans Inno : <b>File → Open…</b></li>
+      <li>Sélectionne :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers\ClipFoundryVPN_CountrySwitch.iss</pre>
+      </li>
+      <li>Clique <b>Compile</b> (ou touche <span class="kbd">F9</span>).</li>
+      <li>En bas, dans “Compiler Output” :
+        <ul>
+          <li>Il ne doit plus y avoir d’erreur “Source file does not exist”.</li>
+          <li>La compilation doit finir par “Successful”.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>17.10 Où se trouve le Setup final (résultat attendu)</h3>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+    <ol>
+      <li>Le setup généré doit apparaître dans :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers\</pre>
+      </li>
+      <li>Il doit s’appeler (selon ton OutputBaseFilename) :
+        <pre>ClipFoundryVPN_CountrySwitch_Setup.exe</pre>
+      </li>
+      <li><b>Contrôle taille :</b>
+        <ul>
+          <li>Si le setup fait seulement “quelques Ko” → c’est mauvais (rien n’est embarqué).</li>
+          <li>Il doit faire <b>des Mo</b> (car il contient l’app + VPN_BASE + WireGuard).</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>17.11 Copier le pack vers D: (clé USB) proprement</h3>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+    <ol>
+      <li>Sur D: (ta clé), crée :
+        <pre>D:\CLIPFOUNDRY_VPN_PACK\</pre>
+      </li>
+      <li>Copie/colle depuis C: vers D: :
+        <pre>C:\ClipFoundry\CountrySwitch\_Pack_USB\CLIPFOUNDRY_VPN_PACK\installers\ClipFoundryVPN_CountrySwitch_Setup.exe</pre>
+        vers :
+        <pre>D:\CLIPFOUNDRY_VPN_PACK\installers\ClipFoundryVPN_CountrySwitch_Setup.exe</pre>
+      </li>
+      <li>(Option recommandé) Copie aussi le dossier <code>vpn_base</code> et <code>inno</code> dans la clé si tu veux garder une archive complète.</li>
+    </ol>
+
+    <h3>17.12 Installation / Test (OBLIGATOIRE) — Toujours en Admin</h3>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+
+    <div class="callout success">
+      <b>Test final = preuve que le packaging est bon.</b><br/>
+      Si ce test passe, tu peux distribuer le setup.
+    </div>
+
+    <ol>
+      <li>Sur le PC test, localise ton setup :
+        <pre>...\ClipFoundryVPN_CountrySwitch_Setup.exe</pre>
+      </li>
+      <li>Clic droit → <b>Exécuter en tant qu’administrateur</b>.</li>
+      <li>Laisse l’installation se terminer (WireGuard peut s’installer en arrière-plan).</li>
+      <li>À la fin, lance l’app (idéalement aussi en admin si Windows bloque les commandes WireGuard).</li>
+      <li>Dans l’app :
+        <ul>
+          <li>Vérifie que ton inventory/profils sont trouvés (base folder / ou chemin prévu par ton code).</li>
+          <li>Connect/Disconnect doit fonctionner.</li>
+          <li>La preuve IP doit changer.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>17.13 Dépannage ultra-rapide (si ça bloque)</h3>
+    <div class="tag warn"><span class="dot"></span>ATTENTION</div>
+    <ol>
+      <li><b>Erreur Inno : “Source file does not exist (wireguard-installer.exe)”</b><br/>
+        ➜ tu as mis un raccourci ou un mauvais nom. Mets le vrai fichier dans <code>installers</code> et renomme-le exactement.
+      </li>
+      <li><b>Setup fait quelques Ko</b><br/>
+        ➜ tu n’embarques pas <code>app_dist</code> (mauvais chemin Source, ou dossier vide). Refaire 17.3.
+      </li>
+      <li><b>L’app démarre mais VPN ne connecte pas</b><br/>
+        ➜ lance l’app en admin (ou installe en admin), et vérifie que WireGuard est bien installé.
+      </li>
+      <li><b>VPN_BASE non trouvé</b><br/>
+        ➜ vérifie que le script copie bien <code>vpn_base\VPN_BASE\*</code> vers <code>{commonappdata}\ClipFoundryVPN\VPN_BASE</code>.
+      </li>
+    </ol>
+
+    <div class="hr"></div>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+    <div class="callout">
+      <b>Definition of Done (Partie 17)</b><br/>
+      <ul>
+        <li>Le setup est généré sans erreur.</li>
+        <li>Le setup fait plusieurs Mo (pas quelques Ko).</li>
+        <li>Le setup s’installe en admin.</li>
+        <li>WireGuard est installé et fonctionnel.</li>
+        <li>L’app Release se lance et peut connecter/déconnecter.</li>
+      </ul>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+<div class="card" id="code-ios">
+  <h2>18) iOS — Déploiement avec iPhone/iPad UNIQUEMENT + Mac à distance (clic par clic, ZÉRO raccourci)</h2>
+  <div class="tag info"><span class="dot"></span>INFO</div>
+
+  <div class="callout danger">
+    <b>Point de vérité (iOS / VPN)</b><br/>
+    Une app iOS avec <b>NetworkExtension / Packet Tunnel</b> ne peut pas être compilée/signée “uniquement sur iPhone/iPad”.
+    Les apps de code iOS sur App Store (éditeurs) ne remplacent pas <b>Xcode</b> pour :
+    <ul>
+      <li>signer l’app</li>
+      <li>ajouter la target Packet Tunnel</li>
+      <li>activer les entitlements NetworkExtension</li>
+      <li>installer sur iPhone réel correctement</li>
+    </ul>
+    <b>Donc</b> : il faut un <b>Mac</b>. Mais tu peux le piloter <b>à distance</b> depuis ton iPad/iPhone.
+  </div>
+
+  <h3>18.0 Objectif exact de cette partie</h3>
+  <div class="tag info"><span class="dot"></span>INFO</div>
+  <ol>
+    <li>Accéder à un <b>Mac distant</b> depuis iPad/iPhone (Remote Desktop).</li>
+    <li>Installer et préparer Xcode sur le Mac distant.</li>
+    <li>Ouvrir ton projet Flutter iOS dans Xcode.</li>
+    <li>Créer la target <b>Packet Tunnel Provider</b>.</li>
+    <li>Activer les <b>Signing &amp; Capabilities</b> (Runner + Tunnel).</li>
+    <li>Compiler et installer sur iPhone réel (ou préparer TestFlight).</li>
+  </ol>
+
+  <div class="callout warning">
+    <b>Note importante</b><br/>
+    Cette partie 18 prépare le déploiement iOS. Le “moteur WireGuard iOS” (WireGuardKit) sera branché ensuite.
+    Ici, on sécurise l’environnement (Xcode, signature, target tunnel, installation).
+  </div>
+
+  <h3>18.1 Pré-requis (à avoir AVANT de commencer)</h3>
+  <div class="tag check"><span class="dot"></span>CHECK</div>
+  <ol>
+    <li><b>Un iPhone</b> (et/ou iPad) avec ton Apple ID connecté.</li>
+    <li><b>Un Mac distant</b> (cloud / prêt / location). Tu dois pouvoir :
+      <ul>
+        <li>ouvrir une session macOS</li>
+        <li>installer des apps (Xcode)</li>
+        <li>installer Flutter</li>
+      </ul>
+    </li>
+    <li><b>Un compte Apple Developer</b> :
+      <ul>
+        <li>recommandé pour Packet Tunnel + distribution</li>
+        <li>dans certains cas obligatoire selon ton usage / signature / TestFlight</li>
+      </ul>
+    </li>
+    <li>Ton code Flutter est déjà prêt côté Windows (ce que tu as fait en partie 16/17).</li>
+  </ol>
+
+  <h3>18.2 Mac à distance — Connexion depuis iPad/iPhone (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+
+  <h4>18.2.1 Installer l’app Remote Desktop sur iPad/iPhone</h4>
+  <ol>
+    <li>Sur iPad/iPhone, ouvre <b>App Store</b>.</li>
+    <li>Recherche : <b>Microsoft Remote Desktop</b>.</li>
+    <li>Installe l’app.</li>
+    <li>Ouvre l’app.</li>
+  </ol>
+
+  <h4>18.2.2 Obtenir l’adresse/accès au Mac distant</h4>
+  <ol>
+    <li>Ton fournisseur de Mac distant doit te donner :
+      <ul>
+        <li>une <b>adresse</b> (IP ou nom de domaine)</li>
+        <li>un <b>login</b> (user)</li>
+        <li>un <b>mot de passe</b></li>
+        <li>le type d’accès :
+          <ul>
+            <li>RDP (souvent via “Remote Desktop”)</li>
+            <li>VNC (parfois via une autre app)</li>
+            <li>ou accès “via navigateur” (certains services)</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>Si tu as un choix : préfère <b>RDP</b> ou “via navigateur”, c’est plus simple sur iPad.</li>
+  </ol>
+
+  <h4>18.2.3 Ajouter le Mac distant dans Microsoft Remote Desktop</h4>
+  <ol>
+    <li>Dans Microsoft Remote Desktop :
+      <ol>
+        <li>Appuie sur <b>+</b> (en haut ou en bas selon version).</li>
+        <li>Choisis <b>Add PC</b>.</li>
+      </ol>
+    </li>
+    <li>Dans <b>PC Name</b> :
+      <ul>
+        <li>entre l’IP ou l’host fourni (ex : <code>123.123.123.123</code> ou <code>mac-xxx.provider.com</code>)</li>
+      </ul>
+    </li>
+    <li>Dans <b>User Account</b> :
+      <ol>
+        <li>appuie sur <b>Add User Account</b></li>
+        <li>remplis <b>Username</b> et <b>Password</b></li>
+        <li>appuie sur <b>Save</b></li>
+      </ol>
+    </li>
+    <li>Appuie sur <b>Save</b> pour enregistrer le PC.</li>
+    <li>Sur l’écran principal, appuie sur l’icône du PC nouvellement ajouté.</li>
+    <li>Si un avertissement sécurité apparaît :
+      <ul>
+        <li>appuie sur <b>Continue</b> / <b>Accept</b></li>
+      </ul>
+    </li>
+    <li>Tu dois maintenant voir le bureau macOS à distance.</li>
+  </ol>
+
+  <div class="callout warning">
+    <b>Astuce ergonomie iPad</b><br/>
+    Pour travailler confortablement :
+    <ul>
+      <li>branche un clavier + souris/trackpad Bluetooth</li>
+      <li>mets l’iPad en mode paysage</li>
+      <li>augmente la résolution/zoom dans Remote Desktop si besoin</li>
+    </ul>
+  </div>
+
+  <h3>18.3 Sur le Mac distant — Installer Xcode (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+  <ol>
+    <li>Sur le Mac distant, clique sur l’icône <b>App Store</b>.</li>
+    <li>Dans la barre de recherche (en haut à gauche) :
+      <ul><li>tape <b>Xcode</b></li></ul>
+    </li>
+    <li>Sur Xcode :
+      <ol>
+        <li>clique <b>Get</b> ou <b>Install</b></li>
+        <li>attends la fin de l’installation (important)</li>
+      </ol>
+    </li>
+    <li>Quand l’installation est terminée :
+      <ol>
+        <li>ouvre <b>Xcode</b></li>
+        <li>si un pop-up “install additional components” apparaît : clique <b>Install</b></li>
+        <li>attends la fin</li>
+      </ol>
+    </li>
+    <li>Ferme Xcode après la première ouverture.</li>
+  </ol>
+
+  <h3>18.4 Sur le Mac distant — Installer Flutter (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+
+  <h4>18.4.1 Créer le dossier de dev Flutter</h4>
+  <ol>
+    <li>Ouvre <b>Finder</b>.</li>
+    <li>Va dans ton dossier utilisateur (Home).</li>
+    <li>Crée un dossier <code>development</code> si absent.</li>
+  </ol>
+
+  <h4>18.4.2 Télécharger Flutter (zip) et le placer au bon endroit</h4>
+  <ol>
+    <li>Ouvre Safari/Chrome sur le Mac distant.</li>
+    <li>Va sur la documentation officielle Flutter (section macOS).</li>
+    <li>Télécharge le SDK Flutter (zip).</li>
+    <li>Une fois téléchargé :
+      <ol>
+        <li>ouvre le zip (double-clic)</li>
+        <li>déplace le dossier <code>flutter</code> dans : <code>~/development/flutter</code></li>
+      </ol>
+    </li>
+  </ol>
+
+  <h4>18.4.3 Ajouter Flutter au PATH (Terminal)</h4>
+  <ol>
+    <li>Ouvre <b>Terminal</b> (Applications → Utilities → Terminal).</li>
+    <li>Copie/colle :
+      <pre>echo 'export PATH="$PATH:$HOME/development/flutter/bin"' &gt;&gt; ~/.zshrc
+source ~/.zshrc</pre>
+    </li>
+    <li>Teste Flutter :
+      <pre>flutter --version</pre>
+    </li>
+  </ol>
+
+  <h3>18.5 Sur le Mac distant — Installer CocoaPods (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+  <ol>
+    <li>Dans Terminal :
+      <pre>sudo gem install cocoapods</pre>
+    </li>
+    <li>Si le Mac demande un mot de passe admin :
+      <ul>
+        <li>entre le mot de passe (il ne s’affiche pas, c’est normal)</li>
+        <li>appuie sur Entrée</li>
+      </ul>
+    </li>
+    <li>Vérifie :
+      <pre>pod --version</pre>
+    </li>
+  </ol>
+
+  <h3>18.6 Vérification complète “flutter doctor” (obligatoire)</h3>
+  <div class="tag check"><span class="dot"></span>CHECK</div>
+  <ol>
+    <li>Dans Terminal :
+      <pre>flutter doctor</pre>
+    </li>
+    <li>Tu dois voir :
+      <ul>
+        <li>Xcode installé OK</li>
+        <li>CocoaPods OK</li>
+        <li>iOS toolchain OK</li>
+      </ul>
+    </li>
+    <li>Si flutter doctor indique une commande à exécuter (ex : <code>xcode-select</code>) :
+      <ul>
+        <li>copie/colle EXACTEMENT la commande demandée</li>
+        <li>relance <code>flutter doctor</code></li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>18.7 Récupérer ton projet Flutter sur le Mac distant (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+
+  <h4>18.7.1 Méthode A (recommandée) : via Git</h4>
+  <ol>
+    <li>Sur le Mac, installe Git si nécessaire (souvent déjà présent).</li>
+    <li>Ouvre Terminal.</li>
+    <li>Va où tu veux stocker le projet, ex :
+      <pre>cd ~</pre>
+    </li>
+    <li>Clone ton repo :
+      <pre>git clone TON_URL_GIT_ICI</pre>
+    </li>
+    <li>Entre dans le dossier du projet (adapte) :
+      <pre>cd ton-projet/app/country_switch/ui/country_switch_ui</pre>
+    </li>
+  </ol>
+
+  <h4>18.7.2 Méthode B : transfert de dossier (si pas Git)</h4>
+  <ol>
+    <li>Depuis ton PC Windows :
+      <ul>
+        <li>zippe le dossier du projet Flutter</li>
+        <li>envoie-le au Mac (Drive / Dropbox / WeTransfer)</li>
+      </ul>
+    </li>
+    <li>Sur le Mac :
+      <ol>
+        <li>télécharge le zip</li>
+        <li>dézippe</li>
+        <li>place-le dans un dossier simple (ex : <code>~/Projects</code>)</li>
+      </ol>
+    </li>
+  </ol>
+
+  <div class="callout warning">
+    <b>Important</b><br/>
+    Tu dois être exactement dans le dossier Flutter qui contient <code>pubspec.yaml</code> et le dossier <code>ios/</code>.
+    Dans ton cas, c’est celui qui correspond à : <code>.../app/country_switch/ui/country_switch_ui</code>.
+  </div>
+
+  <h3>18.8 Ouvrir le projet iOS dans Xcode (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+  <ol>
+    <li>Sur le Mac (Terminal), place-toi dans le projet Flutter (dossier avec pubspec.yaml) :
+      <pre>cd /chemin/vers/.../app/country_switch/ui/country_switch_ui</pre>
+    </li>
+    <li>Récupère les dépendances Flutter :
+      <pre>flutter pub get</pre>
+    </li>
+    <li>Installe les pods iOS :
+      <pre>cd ios
+pod install
+cd ..</pre>
+    </li>
+    <li>Ouvre le workspace (IMPORTANT : pas le .xcodeproj) :
+      <pre>open ios/Runner.xcworkspace</pre>
+    </li>
+  </ol>
+
+  <h3>18.9 Xcode — Créer la target Packet Tunnel Provider (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+  <ol>
+    <li>Dans Xcode, en haut : clique sur le nom du projet (barre latérale gauche : “Runner”).</li>
+    <li>Menu en haut : <b>File</b> → <b>New</b> → <b>Target…</b></li>
+    <li>Dans la liste :
+      <ol>
+        <li>sélectionne <b>Network Extension</b></li>
+        <li>clique <b>Next</b></li>
+      </ol>
+    </li>
+    <li>Sélectionne <b>Packet Tunnel Provider</b> → <b>Next</b></li>
+    <li>Nom :
+      <ul><li>entre <code>CountrySwitchTunnel</code></li></ul>
+    </li>
+    <li>Clique <b>Finish</b>.</li>
+  </ol>
+
+  <h3>18.10 Xcode — Signing &amp; Capabilities (Runner + Tunnel) (clic par clic)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+
+  <h4>18.10.1 Target Runner</h4>
+  <ol>
+    <li>Dans Xcode (barre gauche), clique sur <b>Runner</b> (projet).</li>
+    <li>Dans la zone centrale, clique sur la target <b>Runner</b>.</li>
+    <li>Onglet <b>Signing &amp; Capabilities</b>.</li>
+    <li>Coche <b>Automatically manage signing</b>.</li>
+    <li>Dans <b>Team</b> :
+      <ul><li>choisis ton équipe Apple Developer (ou ton Apple ID si tu n’as que ça)</li></ul>
+    </li>
+    <li>Clique sur <b>+ Capability</b>.</li>
+    <li>Recherche “Network Extensions” et ajoute.</li>
+    <li>Dans Network Extensions, coche <b>Packet Tunnel</b>.</li>
+  </ol>
+
+  <h4>18.10.2 Target CountrySwitchTunnel</h4>
+  <ol>
+    <li>Dans la target list, clique <b>CountrySwitchTunnel</b>.</li>
+    <li>Onglet <b>Signing &amp; Capabilities</b>.</li>
+    <li>Coche <b>Automatically manage signing</b>.</li>
+    <li>Dans <b>Team</b> :
+      <ul><li>choisis la même team que Runner</li></ul>
+    </li>
+    <li>Clique <b>+ Capability</b> → ajoute <b>Network Extensions</b>.</li>
+    <li>Coche <b>Packet Tunnel</b>.</li>
+  </ol>
+
+  <div class="callout warning">
+    <b>Si Xcode affiche un message rouge “Signing requires a development team”</b><br/>
+    ➜ clique sur “Fix Issue” si proposé, sinon choisis une Team et recheck les champs.
+  </div>
+
+  <h3>18.11 Xcode — Vérifier les Bundle Identifiers (TRÈS important)</h3>
+  <div class="tag check"><span class="dot"></span>CHECK</div>
+  <ol>
+    <li>Target <b>Runner</b> → onglet <b>General</b> :
+      <ul>
+        <li>repère <b>Bundle Identifier</b> (ex : <code>com.tonnom.CountrySwitch</code>)</li>
+      </ul>
+    </li>
+    <li>Target <b>CountrySwitchTunnel</b> → onglet <b>General</b> :
+      <ul>
+        <li>Bundle Identifier du tunnel (ex : <code>com.tonnom.CountrySwitch.CountrySwitchTunnel</code>)</li>
+      </ul>
+    </li>
+    <li>Note quelque part le Bundle ID du tunnel : tu en auras besoin dans le code (providerBundleIdentifier).</li>
+  </ol>
+
+  <h3>18.12 Bridge Flutter ↔ iOS (Swift) — template (à intégrer)</h3>
+  <div class="tag code"><span class="dot"></span>CODE</div>
+  <p class="muted">
+    Tu m’as dit : <b>“Concernant les scripts modifiés ou nouveaux, je m’en occuperai moi-même”</b>.<br/>
+    Donc ici je rappelle le bloc à intégrer, et <b>où</b> le mettre, sans te forcer à coller le code maintenant.
+  </p>
+  <ol>
+    <li>Ouvre : <code>ios/Runner/AppDelegate.swift</code></li>
+    <li>Ajoute un <b>MethodChannel</b> (status/connect/disconnect) (template identique à ton bloc 18.4.1).</li>
+    <li>Ouvre : <code>CountrySwitchTunnel/PacketTunnelProvider.swift</code></li>
+    <li>Le tunnel recevra <code>confText</code> via <code>providerConfiguration</code>.</li>
+  </ol>
+
+  <div class="callout danger">
+    <b>IMPORTANT</b><br/>
+    Tant que le moteur WireGuard iOS (WireGuardKit) n’est pas branché dans <code>PacketTunnelProvider</code>,
+    le tunnel ne pourra pas établir une connexion réelle. Mais l’architecture/signature/déploiement iOS sera prêt.
+  </div>
+
+  <h3>18.13 Installer sur iPhone (2 méthodes)</h3>
+  <div class="tag action"><span class="dot"></span>ACTION</div>
+
+  <h4>18.13.1 Méthode A : installation directe via câble (si possible)</h4>
+  <ol>
+    <li>Si tu peux, branche l’iPhone au Mac (USB).</li>
+    <li>Dans Xcode (en haut), clique sur la liste des appareils (Run Destination).</li>
+    <li>Sélectionne ton iPhone réel.</li>
+    <li>Menu : <b>Product</b> → <b>Run</b>.</li>
+    <li>Sur l’iPhone :
+      <ol>
+        <li>si un message “Trust this computer” apparaît → accepte</li>
+        <li>si une autorisation VPN apparaît → accepte</li>
+      </ol>
+    </li>
+  </ol>
+
+  <h4>18.13.2 Méthode B : TestFlight (si Mac distant sans USB)</h4>
+  <ol>
+    <li>Dans Xcode : <b>Product</b> → <b>Archive</b>.</li>
+    <li>À la fin : fenêtre Organizer s’ouvre.</li>
+    <li>Choisis <b>Distribute App</b>.</li>
+    <li>Choisis <b>App Store Connect</b> (même si c’est privé) → <b>Upload</b>.</li>
+    <li>Va sur App Store Connect (web) :
+      <ul>
+        <li>section TestFlight → active le build</li>
+        <li>ajoute ton Apple ID en testeur interne</li>
+      </ul>
+    </li>
+    <li>Sur ton iPhone/iPad :
+      <ol>
+        <li>installe l’app <b>TestFlight</b> depuis App Store</li>
+        <li>accepte l’invitation</li>
+        <li>installe l’app</li>
+      </ol>
+    </li>
+  </ol>
+
+  <div class="callout warning">
+    <b>Important</b><br/>
+    TestFlight est la méthode la plus réaliste quand tu n’as <b>pas</b> de Mac physique avec USB.
+  </div>
+
+  <h3>18.14 Tests minimum sur iPhone (validation)</h3>
+  <div class="tag check"><span class="dot"></span>CHECK</div>
+  <ol>
+    <li>L’app s’ouvre sur iPhone.</li>
+    <li>Les écrans Flutter s’affichent correctement.</li>
+    <li>Le bridge (status/connect/disconnect) répond sans crash.</li>
+    <li>Réglages iOS :
+      <ul>
+        <li>Réglages → VPN : tu vois apparaître la config lorsque le tunnel est déclenché</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>18.15 Erreurs typiques (et correction clic par clic)</h3>
+  <div class="tag warn"><span class="dot"></span>ATTENTION</div>
+  <ol>
+    <li><b>Erreur “Signing requires a development team”</b><br/>
+      <ol>
+        <li>Xcode → target Runner</li>
+        <li>Signing &amp; Capabilities</li>
+        <li>choisis Team</li>
+        <li>coche Automatically manage signing</li>
+        <li>répète sur CountrySwitchTunnel</li>
+      </ol>
+    </li>
+    <li><b>Erreur “NetworkExtension entitlement missing”</b><br/>
+      <ol>
+        <li>Runner → + Capability → Network Extensions → Packet Tunnel</li>
+        <li>Tunnel → + Capability → Network Extensions → Packet Tunnel</li>
+      </ol>
+    </li>
+    <li><b>Tu as essayé sur simulateur</b><br/>
+      <ol>
+        <li>Packet Tunnel ne marche pas sur simulateur</li>
+        <li>Choisis un iPhone réel comme destination</li>
+      </ol>
+    </li>
+  </ol>
+
+  <div class="hr"></div>
+
+  <div class="tag check"><span class="dot"></span>CHECK</div>
+  <div class="callout">
+    <b>Definition of Done (Partie 18)</b><br/>
+    <ul>
+      <li>Tu te connectes à un <b>Mac distant</b> depuis iPad/iPhone.</li>
+      <li>Xcode est installé et prêt.</li>
+      <li>Le projet iOS s’ouvre via <code>ios/Runner.xcworkspace</code>.</li>
+      <li>La target <b>CountrySwitchTunnel</b> existe (Packet Tunnel Provider).</li>
+      <li>Runner + Tunnel ont Signing OK + Capability Network Extensions (Packet Tunnel) activée.</li>
+      <li>L’app est installée sur iPhone (Run USB ou TestFlight).</li>
+    </ul>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+  <div class="card" id="tests">
+    <h2>19) Tests de validation (obligatoires)</h2>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+
+    <h3>19.1 Windows</h3>
+    <div class="checklist">
+      <label><input type="checkbox"/> Base folder renseigné + Save OK</label>
+      <label><input type="checkbox"/> Inventory chargé : liste pays visible</label>
+      <label><input type="checkbox"/> Vérifier IP en LOCAL OK</label>
+      <label><input type="checkbox"/> Connect US : IP change (preuve)</label>
+      <label><input type="checkbox"/> Disconnect : IP revient</label>
+      <label><input type="checkbox"/> Logs écrits (Documents/country_switch.log.txt)</label>
+    </div>
+
+    <h3>19.2 iOS</h3>
+    <div class="checklist">
+      <label><input type="checkbox"/> App compile sur appareil réel</label>
+      <label><input type="checkbox"/> NetworkExtension actif (capability)</label>
+      <label><input type="checkbox"/> Start/Stop VPN via app</label>
+      <label><input type="checkbox"/> IP change (preuve)</label>
+    </div>
+  </div>
+
+  <div class="card" id="packaging">
+    <h2>20) Packaging interne</h2>
+    <div class="tag action"><span class="dot"></span>ACTION</div>
+
+    <h3>20.1 Windows</h3>
+    <ol>
+      <li>Dans le projet :
+        <pre>flutter build windows</pre>
+      </li>
+      <li>Récupère l’exécutable dans <code>build/windows/x64/runner/Release</code>.</li>
+      <li>Distribue en interne (zip) + doc “lancer en admin si nécessaire”.</li>
+    </ol>
+
+    <h3>20.2 iOS</h3>
+    <ol>
+      <li>Xcode : Product → Archive.</li>
+      <li>Distribute : TestFlight (interne) ou MDM.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="done">
+    <h2>21) Definition of Done</h2>
+    <div class="tag check"><span class="dot"></span>CHECK</div>
+    <ol>
+      <li>Windows : Connect/Disconnect fonctionne 100% depuis l’app + preuve IP + logs.</li>
+      <li>Inventory : NOT_DEPLOYED bloque Connect.</li>
+      <li>Standard : <code>XX-trafic.conf</code> respecté partout.</li>
+      <li>iOS : tunnel pilotable depuis l’app (NetworkExtension) + preuve IP.</li>
+    </ol>
+  </div>
+
+</div>
+</body>
+</html>
